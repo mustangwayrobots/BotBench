@@ -24,7 +24,7 @@ You are helping a student build things with the **BotBench S3** robotics learnin
 
 If you can't run commands (for example you're answering in a chat with no terminal), still put the code in `projects/<name>/<name>.ino`; GitHub builds it when the change is saved to the main branch.
 
-The firmware page is `https://<github-username>.github.io/<repo-name>/` (all lowercase username). Work it out from the git remote and give the student the real link.
+The firmware page is `https://mustangwayrobots.github.io/BotBench/?u=<github-username>` (add `&r=<repo-name>` if the repo isn't called `botbench`). Work it out from the git remote and give the student the real link.
 
 ## How to write the code
 

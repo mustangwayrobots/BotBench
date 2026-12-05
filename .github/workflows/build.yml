@@ -127,6 +127,7 @@ jobs:
             [ -n "${{ steps.build.outputs.ok }}" ] && echo "Built: **${{ steps.build.outputs.ok }}**"
             [ -n "${{ steps.build.outputs.bad }}" ] && echo "Failed: **${{ steps.build.outputs.bad }}**. Ask the AI to fix the build."
             echo ""
-            echo "Your firmware page: https://$owner.github.io/$repo/"
+            if [ "$(echo "$repo" | tr 'A-Z' 'a-z')" = "botbench" ]; then q=""; else q="&r=$repo"; fi
+            echo "Your firmware page: https://mustangwayrobots.github.io/BotBench/?u=$owner$q"
           } >> "$GITHUB_STEP_SUMMARY"
           [ -z "${{ steps.build.outputs.bad }}" ]

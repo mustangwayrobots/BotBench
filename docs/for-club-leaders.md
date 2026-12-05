@@ -12,8 +12,10 @@
  GitHub Actions (.github/workflows/build.yml) compiles every changed project
  with arduino-cli and adds the firmware to the gh-pages branch
    ▼
- Student's firmware page  https://<username>.github.io/botbench/
-   Dropdown of every build, newest first → "Put it on my board" (ESP Web Tools)
+ Firmware page on the club site  https://mustangwayrobots.github.io/BotBench/?u=<username>
+   Reads the student's gh-pages branch straight from GitHub (raw.githubusercontent.com),
+   so students never turn on GitHub Pages. Dropdown of every build, newest first
+   → "Put it on my board" (ESP Web Tools)
 ```
 
 - Nothing is installed on the Chromebook. Chrome talks to the board over Web Serial.
@@ -58,7 +60,7 @@ To save club time, ask students to do Steps 1 and 2 (GitHub account and Copilot)
 
 Test on one managed student Chromebook. Ask IT to allow anything that fails.
 
-1. **Web Serial is allowed.** Open a firmware page, click *Put it on my board*. If no port list appears, IT must allow serial for `https://*.github.io` (Chrome policies `DefaultSerialGuardSetting` / `SerialAskForUrls`).
+1. **Web Serial is allowed.** Open a firmware page, click *Put it on my board*. If no port list appears, IT must allow serial for `https://mustangwayrobots.github.io` (or `https://*.github.io`) (Chrome policies `DefaultSerialGuardSetting` / `SerialAskForUrls`).
 2. **The board shows up** in the port list (some managed Chromebooks restrict USB devices).
 3. **Sites load:** github.com, *.github.io, *.githubusercontent.com, *.github.dev, *.app.github.dev, and Copilot.
 4. **Sign-up works:** students can create GitHub accounts from a school email.
@@ -80,6 +82,6 @@ Test on one managed student Chromebook. Ask IT to allow anything that fails.
 
 - **Pins:** `board/botbench-s3.yaml` is the source of truth (pin map v12). If the board changes, update it, `lib/BotBench/src/BotBenchPins.h` and the table in `AGENTS.md` together, then copy `AGENTS.md` to `.github/copilot-instructions.md` (the build warns if they differ).
 - **Versions:** the ESP32 core, libraries and board settings are pinned in `tools/bb.py`. Change them once a term, after testing on a real board.
-- **Student guide page:** `site/start/index.html` is the themed version of the README steps (published at `<owner>.github.io/<repo>/start/`). Keep the two in step when changing the setup. If the template moves (for example to mustangwayrobots), change the `TEMPLATE` line in that file and in `site/index.html`, and the links in the README. The guide only lives on the club's site: a student's copy of it redirects there, and each student's firmware page links to it.
+- **Student guide page:** `site/start/index.html` is the themed, one-step-at-a-time version of the README steps (published at `<owner>.github.io/<repo>/start/`). Keep the two in step when changing the setup. If the template moves (for example to mustangwayrobots), change the `TEMPLATE` line in that file and in `site/index.html`, and the links in the README. The guide only lives on the club's site: a student's copy of it redirects there, and each student's firmware page links to it.
 - **Theme:** `site/assets/mwr.css` copies the Mustang Way Robots portal colours and fonts.
 - **Students' copies don't update themselves** when this template changes. Fixes to `AGENTS.md` or the firmware page reach existing students only if they copy the file over (or ask the AI to).

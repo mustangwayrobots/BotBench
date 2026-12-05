@@ -23,12 +23,26 @@
     <div class="eyebrow">BotBench S3 · Firmware</div>
     <h1 id="title">My BotBench</h1>
     <p class="subtitle">Everything you've built, newest first. Pick one and put it on your board straight from Chrome.</p>
+    <p class="small" id="notyou" hidden style="margin-top:.6rem">Not you? <a href="#" id="switch">Change username</a></p>
   </header>
 
   <div class="notice bad" id="nobrowser" hidden>
     <b>This browser can't talk to the board.</b> Open this page in <b>Chrome</b> or <b>Edge</b> (a Chromebook is fine). Safari and Firefox don't work.
   </div>
   <div class="notice warn" id="loaderror" hidden></div>
+
+  <main class="card" id="who" hidden>
+    <div class="card-pad">
+      <div class="kicker">Whose firmware?</div>
+      <h2 class="title">Type your GitHub username</h2>
+      <p class="muted">This page shows the firmware from your own copy of BotBench. It remembers you next time.</p>
+      <form id="whoform" class="btn-row" style="align-items:stretch">
+        <input id="whouser" placeholder="sam-builds-bots" autocomplete="off" spellcheck="false"
+          style="flex:1;min-width:12rem;padding:.8rem 1rem;background:var(--bg-2);color:var(--text);border:1px solid var(--border-2);border-radius:10px;font:500 1rem 'Inter',sans-serif">
+        <button class="btn btn-primary" type="submit">Show my firmware</button>
+      </form>
+    </div>
+  </main>
 
   <main class="card" id="empty" hidden>
     <div class="card-pad">
@@ -122,18 +136,54 @@
   const GUIDE = "https://" + TEMPLATE.owner.toLowerCase() + ".github.io/" + TEMPLATE.repo + "/start/";
   for (const id of ["guidelink", "guidebtn", "footguide"]) $(id).href = GUIDE;
 
+  // Where the firmware lives.
+  // On the club site, firmware is read straight from the student's own copy (gh-pages branch),
+  // so students never have to turn on GitHub Pages: .../BotBench/?u=<username>.
+  // On a student's own github.io site (if they turned Pages on), it's read from that site.
+  const CLUB_HOST = TEMPLATE.owner.toLowerCase() + ".github.io";
+  const params = new URLSearchParams(location.search);
+  const store = {
+    get(k) { try { return localStorage.getItem("bb-" + k) || ""; } catch (e) { return ""; } },
+    set(k, v) { try { localStorage.setItem("bb-" + k, v); } catch (e) {} }
+  };
+  const okName = (u) => /^[A-Za-z0-9-]{1,39}$/.test(u);
+  let BASE = "";   // prefix for firmware/list.json and manifests; "" = this site
+  let owner = "", repo = "";
+
+  function setOwner(o, r) {
+    owner = o; repo = r;
+    const url = "https://github.com/" + owner + "/" + repo;
+    $("codelink").href = url; $("footcode").href = url;
+    $("title").textContent = owner + "'s BotBench";
+    document.title = owner + "'s BotBench | Firmware";
+  }
+
   (function () {
     const host = location.hostname;
-    if (host.endsWith(".github.io")) {
-      const owner = host.replace(".github.io", "");
-      const repo = location.pathname.split("/").filter(Boolean)[0] || "";
-      const url = "https://github.com/" + owner + "/" + repo;
-      $("codelink").href = url; $("footcode").href = url;
-      $("title").textContent = owner + "'s BotBench";
-      document.title = owner + "'s BotBench | Firmware";
+    if (host === CLUB_HOST) {
+      let u = (params.get("u") || store.get("user") || "").trim().replace(/^@/, "");
+      if (!okName(u)) u = "";
+      if (u) {
+        store.set("user", u);
+        setOwner(u, params.get("r") || "botbench");
+        BASE = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/gh-pages/";
+        $("notyou").hidden = false;
+      }
+    } else if (host.endsWith(".github.io")) {
+      setOwner(host.replace(".github.io", ""), location.pathname.split("/").filter(Boolean)[0] || "");
     }
     if (!("serial" in navigator)) $("nobrowser").hidden = false;
   })();
+
+  $("switch").addEventListener("click", (e) => {
+    e.preventDefault(); store.set("user", "");
+    location.href = location.pathname;
+  });
+  $("whoform").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const u = $("whouser").value.trim().replace(/^@/, "");
+    if (okName(u)) location.href = location.pathname + "?u=" + encodeURIComponent(u);
+  });
 
   function when(iso) {
     return new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
@@ -159,13 +209,26 @@
     $("d-built").textContent = when(i.built);
     $("d-msg").textContent = i.message;
     $("d-commit").textContent = i.commit || "-";
-    $("installer").setAttribute("manifest", i.manifest);
+    $("installer").setAttribute("manifest", BASE + i.manifest);
   }
 
   async function load() {
     $("loaderror").hidden = true;
+    if (location.hostname === CLUB_HOST && !BASE) {   // club site, but we don't know who yet
+      $("who").hidden = false; $("empty").hidden = true; $("picker").hidden = true;
+      return;
+    }
     try {
-      const r = await fetch("firmware/list.json", { cache: "no-store" });
+      // The time on the end asks GitHub for a fresh copy, so new builds show up quickly.
+      const r = await fetch(BASE + "firmware/list.json" + (BASE ? "?t=" + Date.now() : ""), { cache: "no-store" });
+      if (BASE && r.status === 404) {
+        items = [];
+        $("loaderror").innerHTML = "No firmware found for <b></b> yet. Check the username is right, and that your first build has finished (about 2 minutes after you make your copy).";
+        $("loaderror").querySelector("b").textContent = owner;
+        $("loaderror").hidden = false;
+        $("empty").hidden = true; $("picker").hidden = true;
+        return;
+      }
       if (!r.ok) throw new Error("HTTP " + r.status);
       items = await r.json();
     } catch (e) {
