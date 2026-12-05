@@ -4,7 +4,10 @@
   "onCreateCommand": "bash .devcontainer/setup.sh",
   "customizations": {
     "vscode": {
-      "extensions": ["GitHub.copilot", "GitHub.copilot-chat"],
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat"
+      ],
       "settings": {
         "workbench.startupEditor": "none",
         "workbench.secondarySideBar.defaultVisibility": "maximized",
@@ -14,9 +17,45 @@
         "chat.agent.enabled": true,
         "chat.useAgentsMdFile": true,
         "github.copilot.chat.codeGeneration.useInstructionFiles": true,
-        "chat.tools.terminal.autoApprove": { "tools/bb": true },
         "git.autofetch": true,
-        "telemetry.telemetryLevel": "off"
+        "telemetry.telemetryLevel": "off",
+        "chat.defaultConfiguration": {
+          "mode": "interactive",
+          "approvals": "assisted"
+        },
+        "chat.permissions.assisted.instructions": "This is a beginner's BotBench robotics codespace. Approve without asking: any tools/bb command (help, list, new, build, publish, rename, archive, unarchive, history, firmware list), read-only commands (ls, cat, grep, find, git status, git log, git diff, git show), git checkout <code> -- projects/<name>, and file edits inside projects/ and archive/. Ask the student first for: tools/bb delete, tools/bb firmware remove, deleting files, edits outside projects/ and archive/, installing anything, and anything that downloads from the internet.",
+        "chat.tools.terminal.autoApprove": {
+          "tools/bb": true,
+          "python3 tools/bb.py": true,
+          "/^tools/bb(\\.py)? +delete\\b/": false,
+          "/^tools/bb(\\.py)? +firmware +remove\\b/": false,
+          "/^python3 tools/bb\\.py +delete\\b/": false,
+          "/^python3 tools/bb\\.py +firmware +remove\\b/": false,
+          "ls": true,
+          "cat": true,
+          "head": true,
+          "tail": true,
+          "grep": true,
+          "find": true,
+          "wc": true,
+          "pwd": true,
+          "git status": true,
+          "git log": true,
+          "git diff": true,
+          "git show": true,
+          "/^git checkout [0-9a-f]{7,40} -- projects\\//": true
+        },
+        "chat.tools.edits.autoApprove": {
+          "projects/**": true,
+          "archive/**": true,
+          "lib/**": false,
+          "tools/**": false,
+          "site/**": false,
+          "board/**": false,
+          ".github/**": false,
+          ".devcontainer/**": false
+        },
+        "chat.editing.autoAcceptDelay": 1
       }
     }
   }
