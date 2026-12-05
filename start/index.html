@@ -113,7 +113,7 @@
         <div>
           <div class="n">2</div>
           <h3>Ask for one thing</h3>
-          <p>Be exact: which button, what color, how far. End with "publish it".</p>
+          <p>Be exact: which button, what color, how far. The AI builds it and publishes it by itself.</p>
         </div>
         <div>
           <div class="n">3</div>
@@ -122,7 +122,7 @@
           <a class="btn btn-primary fwlink" href="#" target="_blank" rel="noopener">Flash my board</a>
         </div>
       </div>
-      <p class="ask" style="margin-top:1.1rem">When I press Button 1, turn the servo to 35 degrees and beep. Publish it.</p>
+      <p class="ask" style="margin-top:1.1rem">When I press Button 1, turn the servo to 35 degrees and beep.</p>
       <p class="small" style="margin-top:.8rem">Close the tab when you're done. Your work is saved. Need more? See <a href="#" data-goto="help">Help &amp; ideas</a>.</p>
     </div>
   </section>
@@ -215,11 +215,12 @@
         button: { label: "Open my AI", href: aiUrl },
         how: `<ol><li>Click <b>Create codespace</b> and wait for it to load.</li>
               <li>Find the <b>Chat</b> panel on the right and click <b>⤢</b> at its top corner.</li>
-              <li>Type <b>hi</b> and click the <b>↑</b> arrow. If it asks you to sign in or allow something, say yes.</li></ol>` },
+              <li>Type <b>hi</b> and click the <b>↑</b> arrow. If it asks you to sign in or allow something, say yes.</li>
+              <li>Under the message box, leave it on <b>Interactive</b> (not Autopilot).</li></ol>` },
       { title: "Your first project",
         big: "Make the board say hello to you. Fill in these two boxes, then copy the message into the chat and send it.",
         hello: true,
-        why: "The AI writes the code and tells you when it's published. Then wait about 2 minutes.",
+        why: "The AI writes the code, checks it and publishes it by itself. When it says it's done, wait about 2 minutes.",
         button: { label: "Put it on my board", href: fwUrl },
         how: `<ol><li>Plug in your BotBench with the USB cable.</li>
               <li>Click <b>Put it on my board</b>, pick the port, click <b>Connect</b>, then <b>Install</b>.</li>
@@ -281,7 +282,7 @@
     }
     if (s.hello) {
       const msg = () => "Make a project called hello-me that shows my name, " + ($("hname").value.trim() || "Sam") +
-        ", on the screen and lights the LED ring " + $("hcolor").value + ". Then publish it.";
+        ", on the screen and lights the LED ring " + $("hcolor").value + ".";
       const update = () => { store.set("name", $("hname").value.trim()); store.set("color", $("hcolor").value);
         $("asktext").textContent = msg(); $("copyask").textContent = "Copy"; };
       $("hname").addEventListener("input", update); $("hcolor").addEventListener("change", update); update();
