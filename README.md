@@ -1,6 +1,6 @@
 # 🤖 Welcome to BotBench
 
-BotBench S3 is a robotics board with a computer chip (an ESP32) and lots of parts on it: a screen, colour lights, a buzzer, motors, buttons and sensors.
+BotBench S3 is a robotics board with a computer chip (an ESP32) and lots of parts on it: a screen, color lights, a buzzer, motors, buttons and sensors.
 
 **You don't need to know how to code.** You tell an AI helper what you want the board to do, in your own words. The AI writes the code, and you put it on your board with one click. If something doesn't work, you tell the AI what happened and it fixes it.
 
@@ -24,7 +24,7 @@ The same steps are below if you'd rather read them here.
 2. **Turn on the AI helper.** Go to **[github.com/copilot](https://github.com/copilot)** and start **Copilot Free**.
 3. **Make your own copy.** Click **[Make my copy](https://github.com/new?template_name=BotBench&template_owner=mustangwayrobots)**, name it `botbench`, leave it **Public** (never put your full name, address or photos in it) and click **Create repository**.
 4. **Open your AI.** On your copy, click **Code → Codespaces → Create codespace on main**. The first time takes about 5 minutes. Then click **⤢** on the **Chat** panel so it fills the screen, type `hi` and click the **↑** arrow. Say yes if it asks to sign in or to allow something.
-5. **Your first project.** Send this to the chat, with your own name and colour:
+5. **Your first project.** Send this to the chat. Change **Sam** to the name you want on the board's screen (any name, not your GitHub username) and **green** to the color you want the LED ring to glow:
    > Make a project called **hello-me** that shows my name, **Sam**, on the screen and lights the LED ring **green**. Then publish it.
 
    About 2 minutes after it says it's published, plug in your board, open your firmware page **`https://mustangwayrobots.github.io/BotBench/?u=YOUR-USERNAME`**, click **Put it on my board**, pick the port, then **Connect** and **Install**. 🎉
@@ -66,7 +66,7 @@ Every firmware you've ever published stays on your firmware page, newest at the 
 
 | Level | Try asking for |
 |---|---|
-| Make it react | "Each button plays a different note and changes the ring colour." |
+| Make it react | "Each button plays a different note and changes the ring color." |
 | Make it move | "Turn the stepper half a turn every time I press the bump switch." |
 | Make it sense | "Show the distance in centimetres on the screen and beep faster as my hand gets closer." |
 | Put it together | "Make a door lock: when I tap the right RFID card the servo opens and the ring goes green." |

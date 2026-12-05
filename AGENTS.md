@@ -42,7 +42,7 @@ ESP32-S3-DevKitC-1 **N8R2**. USB is the ESP32's native USB, so `Serial` goes ove
 | Module | What it is | Pins (`BotBench.h` names) | Library / how |
 |---|---|---|---|
 | Screen | 1.3" OLED, SH1106, 128x64, I2C 0x3C | `BB_SDA` 11, `BB_SCL` 10 | U8g2: `U8G2_SH1106_128X64_NONAME_F_HW_I2C screen(U8G2_R0, U8X8_PIN_NONE, BB_SCL, BB_SDA);` |
-| LED ring | 12 WS2812 colour LEDs | `BB_RING` 15, `BB_RING_COUNT` 12 | Adafruit NeoPixel, `NEO_GRB + NEO_KHZ800`. **Brightness 60 max.** |
+| LED ring | 12 WS2812 color LEDs | `BB_RING` 15, `BB_RING_COUNT` 12 | Adafruit NeoPixel, `NEO_GRB + NEO_KHZ800`. **Brightness 60 max.** |
 | Buzzer | passive buzzer | `BB_BUZZER` 45 | `tone(BB_BUZZER, freq, ms)` |
 | Buttons | Button 1, Button 2, bump switch | `BB_BTN1` 35, `BB_BTN2` 48, `BB_BUMP` 17 | `INPUT_PULLUP`, reads `LOW` when pressed. Debounce them. |
 | Joystick | 2 axes + push | `BB_JOY_X` 2, `BB_JOY_Y` 1, `BB_JOY_SW` 4 | `analogRead()` 0-4095, centre about 2048; switch `INPUT_PULLUP` |

@@ -247,7 +247,7 @@ Each lesson card (one page, also a file in `lessons/`) has:
 
 | Level | What they build | Modules | AI skill practised |
 |---|---|---|---|
-| 0 First light | Flash the factory self-test, then their first ask: their name on the OLED in a colour on the ring | OLED, ring | Copying an ask, clicking Install, seeing it work |
+| 0 First light | Flash the factory self-test, then their first ask: their name on the OLED in a color on the ring | OLED, ring | Copying an ask, clicking Install, seeing it work |
 | 1 Make it react | Buttons, bump switch, touch pads, joystick and knob changing lights and sounds | all inputs, buzzer | Changing an ask and seeing the change ("now make it red") |
 | 2 Make it move | Servo to an angle, stepper a set number of turns, TT motor forward/back/speed | servo, stepper, motor | Being exact: numbers, units, limits ("35 degrees, not past 90") |
 | 3 Make it sense | Tilt alarm (IMU), distance meter (ToF), motion light (PIR), presence (radar), kitchen scale (load cell), tag reader (RFID) | sensors | Reporting problems: "it shows 0 all the time", using the serial monitor, letting the AI debug |
