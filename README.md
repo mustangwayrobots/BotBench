@@ -23,11 +23,11 @@ The same steps are below if you'd rather read them here.
 1. **Make a GitHub account.** Go to **[github.com/signup](https://github.com/signup)**, click **Continue with Google** and pick your school account. Pick a username that isn't your real name, like `sam-builds-bots`.
 2. **Turn on the AI helper.** Go to **[github.com/copilot](https://github.com/copilot)** and start **Copilot Free**.
 3. **Make your own copy.** Click **[Make my copy](https://github.com/new?template_name=BotBench&template_owner=mustangwayrobots)**, name it `botbench`, leave it **Public** (never put your full name, address or photos in it) and click **Create repository**.
-4. **Open your AI.** On your copy, click **Code → Codespaces → Create codespace on main**. The first time takes about 5 minutes. Then click **⤢** on the **Chat** panel so it fills the screen, type `hi` and click the **↑** arrow. Say yes if it asks to sign in or to allow something.
+4. **Open your AI.** On your copy, click **Code → Codespaces → Create codespace on main**. The first time takes about 5 minutes. Then click **⤢** on the **Chat** panel so it fills the screen, type `hi` and click the **↑** arrow. Say yes if it asks to sign in or to allow something. Leave the chat on **Interactive**, not Autopilot.
 5. **Your first project.** Send this to the chat. Change **Sam** to the name you want on the board's screen (any name, not your GitHub username) and **green** to the color you want the LED ring to glow:
-   > Make a project called **hello-me** that shows my name, **Sam**, on the screen and lights the LED ring **green**. Then publish it.
+   > Make a project called **hello-me** that shows my name, **Sam**, on the screen and lights the LED ring **green**.
 
-   About 2 minutes after it says it's published, plug in your board, open your firmware page **`https://mustangwayrobots.github.io/BotBench/?u=YOUR-USERNAME`**, click **Put it on my board**, pick the port, then **Connect** and **Install**. 🎉
+   When the AI says it's done (it publishes by itself), wait about 2 minutes, plug in your board, open your firmware page **`https://mustangwayrobots.github.io/BotBench/?u=YOUR-USERNAME`**, click **Put it on my board**, pick the port, then **Connect** and **Install**. 🎉
 
 > **Club helpers:** see [docs/for-club-leaders.md](docs/for-club-leaders.md).
 
@@ -36,7 +36,7 @@ The same steps are below if you'd rather read them here.
 ## Every club day
 
 1. **Open your AI:** go to **[github.com/codespaces](https://github.com/codespaces)** and click your **botbench** codespace. Click **⤢** on the Chat panel.
-2. **Ask for one thing.** Be exact, and end with "publish it": *"When I press Button 1, turn the servo to 35 degrees and beep. Publish it."*
+2. **Ask for one thing.** Be exact: *"When I press Button 1, turn the servo to 35 degrees and beep."* The AI builds it and publishes it by itself.
 3. **Flash and test.** Open your firmware page, put it on the board, and tell the AI exactly what you saw.
 
 When you finish, close the tab. Your work is saved.

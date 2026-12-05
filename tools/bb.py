@@ -3,9 +3,11 @@
 
   bb setup              install the ESP32 core and libraries (pinned versions)
   bb new <name>         start a new project in projects/<name>/
-  bb build <name>       compile a project and report errors in plain words
+  bb build <name> ["<what>"]  compile a project; if it works, publish it straight away
+                        (save and send to GitHub; the firmware page updates in about 2 minutes)
   bb list               list the projects
-  bb publish "<what>"   save and send the work to GitHub; the firmware page updates in about 2 minutes
+  bb publish "<what>"   publish again without building (normally not needed)
+  bb restore <name> <version code>  bring back an older version of a project, build and publish it
   bb rename <old> <new> rename a project (its old firmware keeps the old name on the firmware page)
   bb archive <name>     move a project to archive/ (kept, but no longer built)
   bb unarchive <name>   bring an archived project back to projects/
@@ -77,7 +79,7 @@ def new(name):
     print(f"Created projects/{name}/{name}.ino")
 
 
-def build(name):
+def build(name, message=None):
     folder = PROJECTS / name
     if not (folder / f"{name}.ino").exists():
         sys.exit(f"There is no project called '{name}'. Projects: {', '.join(projects()) or 'none'}")
@@ -91,6 +93,8 @@ def build(name):
     if not merged:
         sys.exit("Build worked but no merged .bin was made. Check the ESP32 core version.")
     print(f"\nBUILD OK: {name} compiles. Firmware: {merged[0].relative_to(ROOT)}")
+    # Publishing is part of a good build, so the student never waits on a separate step.
+    save(message or f"{name}: update", strict=False)
 
 
 def projects():
@@ -98,16 +102,25 @@ def projects():
 
 
 def publish(message):
+    save(message, strict=True)
+
+
+def save(message, strict=True):
+    """Commit everything and push it to the student's own GitHub repo."""
     os.chdir(ROOT)
     run(["git", "add", "-A"], check=True)
     if run(["git", "diff", "--cached", "--quiet"]).returncode == 0:
         print("Nothing new to publish.")
     else:
         run(["git", "commit", "-q", "-m", message], check=True)
-    run(["git", "pull", "--rebase", "-q"], check=True)
-    run(["git", "push", "-q"], check=True)
-    print("\nPUBLISHED. GitHub is now building the firmware (about 2 minutes).")
-    print("Then open your firmware page and pick it from the list.")
+    ok = run(["git", "pull", "--rebase", "-q"]).returncode == 0 and run(["git", "push", "-q"]).returncode == 0
+    if ok:
+        print("\nPUBLISHED. GitHub is now building the firmware (about 2 minutes).")
+        print("Then open your firmware page and pick it from the list.")
+    elif strict:
+        sys.exit("Couldn't send the work to GitHub. Check the internet connection and try again.")
+    else:
+        print("\nSAVED here, but couldn't send it to GitHub just now. It goes with the next build or publish.")
 
 
 def git(*args, **kw):
@@ -129,7 +142,8 @@ def rename(old, new_name):
     ino = PROJECTS / new_name / f"{old}.ino"
     if ino.exists():
         git("mv", str(ino.relative_to(ROOT)), f"projects/{new_name}/{new_name}.ino", check=True)
-    print(f"Renamed {old} to {new_name}. Publish to build it under the new name.")
+    print(f"Renamed {old} to {new_name}.")
+    save(f"Rename {old} to {new_name}", strict=False)
 
 
 def archive(name):
@@ -139,6 +153,7 @@ def archive(name):
         sys.exit(f"archive/{name} already exists.")
     git("mv", f"projects/{name}", f"archive/{name}", check=True)
     print(f"Moved {name} to archive/. Its firmware stays on the firmware page.")
+    save(f"Archive {name}", strict=False)
 
 
 def unarchive(name):
@@ -147,6 +162,7 @@ def unarchive(name):
         sys.exit(f"projects/{name} already exists.")
     git("mv", f"archive/{name}", f"projects/{name}", check=True)
     print(f"{name} is back in projects/.")
+    save(f"Unarchive {name}", strict=False)
 
 
 def delete(name):
@@ -154,6 +170,15 @@ def delete(name):
     git("rm", "-r", "-q", "-f", "--ignore-unmatch", f"projects/{name}", check=True)
     shutil.rmtree(PROJECTS / name, ignore_errors=True)
     print(f"Deleted projects/{name}. Its firmware stays on the firmware page unless you remove it too.")
+    save(f"Delete {name}", strict=False)
+
+
+def restore(name, code):
+    if not re.match(r"^[0-9a-f]{7,40}$", code):
+        sys.exit("A version code looks like a1b2c3d. Run 'bb history <name>' to see them.")
+    git("checkout", code, "--", f"projects/{name}", check=True)
+    print(f"Restored {name} to version {code}.")
+    build(name, f"{name}: back to version {code}")
 
 
 def history(name):
@@ -203,7 +228,8 @@ def main(argv):
     cmd, args = argv[1], argv[2:]
     if cmd == "setup": setup()
     elif cmd == "new" and len(args) == 1: new(args[0])
-    elif cmd == "build" and len(args) == 1: build(args[0])
+    elif cmd == "build" and len(args) >= 1: build(args[0], " ".join(args[1:]) or None)
+    elif cmd == "restore" and len(args) == 2: restore(*args)
     elif cmd == "list": print("\n".join(projects()))
     elif cmd == "publish" and len(args) >= 1: publish(" ".join(args))
     elif cmd == "rename" and len(args) == 2: rename(*args)
