@@ -36,6 +36,10 @@
   .you { margin-top: 1rem; }
   .you input { width: 100%; padding: .8rem 1rem; background: var(--bg-2); color: var(--text); border: 1px solid var(--border-2); border-radius: 10px; font: 500 .95rem 'Inter', sans-serif; }
   .you input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
+  .hello { display: grid; grid-template-columns: 1.4fr 1fr; gap: .2rem 1rem; margin-top: .4rem; }
+  .hello input { width: 100%; padding: .85rem 1rem; background: var(--bg-2); color: var(--text); border: 1px solid var(--border-2); border-radius: 10px; font: 500 .95rem 'Inter', sans-serif; }
+  .hello input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
+  .hello .small { margin-top: .35rem; }
   .copybox { display: flex; gap: .5rem; align-items: stretch; margin-top: .8rem; }
   .copybox .ask { flex: 1; margin: 0; }
   .finish { text-align: center; }
@@ -57,6 +61,7 @@
   @media (max-width: 560px) {
     .stages { grid-template-columns: 1fr; }
     .loop { grid-template-columns: 1fr; }
+    .hello { grid-template-columns: 1fr; }
     .ideas { grid-template-columns: 1fr; gap: .1rem; }
   }
 </style>
@@ -108,7 +113,7 @@
         <div>
           <div class="n">2</div>
           <h3>Ask for one thing</h3>
-          <p>Be exact: which button, what colour, how far. End with "publish it".</p>
+          <p>Be exact: which button, what color, how far. End with "publish it".</p>
         </div>
         <div>
           <div class="n">3</div>
@@ -137,7 +142,7 @@
       </div></details>
       <details class="help"><summary>Ideas to try</summary><div class="body">
         <dl class="ideas">
-          <dt>React</dt><dd>"Each button plays a different note and changes the ring colour."</dd>
+          <dt>React</dt><dd>"Each button plays a different note and changes the ring color."</dd>
           <dt>Move</dt><dd>"Turn the stepper half a turn every time I press the bump switch."</dd>
           <dt>Sense</dt><dd>"Show the distance in centimetres on the screen and beep faster as my hand gets closer."</dd>
           <dt>Combine</dt><dd>"Make a door lock: when I tap the right RFID card the servo opens and the ring goes green."</dd>
@@ -181,6 +186,8 @@
   const fwUrl = () => "https://" + clubHost + "/" + TEMPLATE.repo + "/" + (user() ? "?u=" + encodeURIComponent(user()) : "");
   const aiUrl = () => user() ? "https://codespaces.new/" + user() + "/botbench" : "https://github.com/codespaces";
 
+  const COLORS = ["red", "orange", "yellow", "green", "blue", "purple", "pink", "white"];
+
   const STAGES = {
     first: { next: "every", steps: [
       { title: "Make a GitHub account",
@@ -210,8 +217,8 @@
               <li>Find the <b>Chat</b> panel on the right and click <b>⤢</b> at its top corner.</li>
               <li>Type <b>hi</b> and click the <b>↑</b> arrow. If it asks you to sign in or allow something, say yes.</li></ol>` },
       { title: "Your first project",
-        big: "Copy this into the chat, put in your name and colour, and send it:",
-        ask: "Make a project called hello-me that shows my name, Sam, on the screen and lights the LED ring green. Then publish it.",
+        big: "Make the board say hello to you. Fill in these two boxes, then copy the message into the chat and send it.",
+        hello: true,
         why: "The AI writes the code and tells you when it's published. Then wait about 2 minutes.",
         button: { label: "Put it on my board", href: fwUrl },
         how: `<ol><li>Plug in your BotBench with the USB cable.</li>
@@ -247,7 +254,16 @@
         ${s.finish ? `<div class="emoji">🎉</div>` : `<div class="stepcount">Step ${idx + 1} of ${real}</div>`}
         <h2>${s.title}</h2>
         <p class="big">${s.big}</p>
-        ${s.ask ? `<div class="copybox"><p class="ask" id="asktext">${esc(s.ask)}</p><button class="btn btn-ghost" id="copyask">Copy</button></div>` : ""}
+        ${s.hello ? `<div class="hello">
+            <div><label class="field" for="hname">Name to show on the board's screen</label>
+              <input id="hname" placeholder="Sam" maxlength="16" autocomplete="off" value="${esc(store.get("name"))}">
+              <p class="small">Any name you want, such as your first name or a nickname. It's not your GitHub username.</p></div>
+            <div><label class="field" for="hcolor">LED ring color</label>
+              <div class="select-wrap"><select id="hcolor">${COLORS.map(c => `<option${c === (store.get("color") || "green") ? " selected" : ""}>${c}</option>`).join("")}</select></div>
+              <p class="small">The color the ring of lights on your board will glow.</p></div>
+          </div>
+          <label class="field">Your message for the AI</label>
+          <div class="copybox"><p class="ask" id="asktext"></p><button class="btn btn-ghost" id="copyask">Copy</button></div>` : ""}
         ${s.why ? `<p class="why">${s.why}</p>` : ""}
         ${s.button ? `<a class="flash-btn bigbtn" href="${href}" target="_blank" rel="noopener">${s.button.label}</a>` : ""}
         ${s.username ? `<div class="you"><label class="field" for="user">Then type your GitHub username</label>
@@ -263,9 +279,16 @@
         store.set("user", /^[A-Za-z0-9-]{1,39}$/.test(u) ? u : "");
       });
     }
-    if (s.ask) $("copyask").addEventListener("click", () => {
-      navigator.clipboard && navigator.clipboard.writeText(s.ask).then(() => { $("copyask").textContent = "Copied"; });
+    if (s.hello) {
+      const msg = () => "Make a project called hello-me that shows my name, " + ($("hname").value.trim() || "Sam") +
+        ", on the screen and lights the LED ring " + $("hcolor").value + ". Then publish it.";
+      const update = () => { store.set("name", $("hname").value.trim()); store.set("color", $("hcolor").value);
+        $("asktext").textContent = msg(); $("copyask").textContent = "Copy"; };
+      $("hname").addEventListener("input", update); $("hcolor").addEventListener("change", update); update();
+      $("copyask").addEventListener("click", () => {
+        navigator.clipboard && navigator.clipboard.writeText(msg()).then(() => { $("copyask").textContent = "Copied"; });
     });
+    }
   }
 
   $("next").addEventListener("click", () => {
