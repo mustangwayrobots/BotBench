@@ -175,6 +175,20 @@
     if (!("serial" in navigator)) $("nobrowser").hidden = false;
   })();
 
+  // GitHub keeps branch files cached for up to 5 minutes. Asking for the newest commit first
+  // lets new builds show up straight away. If GitHub says no (it allows about 60 asks an hour
+  // per school network), use the branch name and accept the short wait.
+  async function freshBase() {
+    const raw = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/";
+    let ref = "gh-pages";
+    try {
+      const r = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/commits/gh-pages",
+        { headers: { Accept: "application/vnd.github.sha" }, cache: "no-store" });
+      if (r.ok) { const sha = (await r.text()).trim(); if (/^[0-9a-f]{40}$/.test(sha)) ref = sha; }
+    } catch (e) { /* use the branch name */ }
+    BASE = raw + ref + "/";
+  }
+
   $("switch").addEventListener("click", (e) => {
     e.preventDefault(); store.set("user", "");
     location.href = location.pathname;
@@ -219,8 +233,8 @@
       return;
     }
     try {
-      // The time on the end asks GitHub for a fresh copy, so new builds show up quickly.
-      const r = await fetch(BASE + "firmware/list.json" + (BASE ? "?t=" + Date.now() : ""), { cache: "no-store" });
+      if (BASE) await freshBase();
+      const r = await fetch(BASE + "firmware/list.json", { cache: "no-store" });
       if (BASE && r.status === 404) {
         items = [];
         $("loaderror").innerHTML = "No firmware found for <b></b> yet. Check the username is right, and that your first build has finished (about 2 minutes after you make your copy).";
