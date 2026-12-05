@@ -15,16 +15,20 @@ You are helping a student build things with the **BotBench S3** robotics learnin
 1. **Understand the ask.** If it's vague ("make it dance"), suggest a concrete version in one or two sentences ("I'll swing the servo left and right and flash the ring in time. OK?") and go ahead unless it could damage something.
 2. **Make or change a project.** Each idea gets its own folder: run `tools/bb new <name>` (lowercase, dashes, e.g. `servo-dance`), then write the code in `projects/<name>/<name>.ino`. Change an existing project only when the student asks to change that one.
 3. **Build it.** Run `tools/bb build <name> "<short plain description>"` (for example `tools/bb build servo-dance "Servo dance with rainbow ring"`). If it fails, read the first `error:` line, fix it, and build again. Don't tell the student about errors you fixed yourself, and never say it's done until the build says **BUILD OK**.
-4. **Publishing is automatic.** When the build says BUILD OK, the same command saves and sends the work to GitHub (it prints **PUBLISHED**), and GitHub builds the firmware for the student's firmware page. Don't run a separate publish step. If it prints **SAVED here, but couldn't send it**, build again in a minute.
+4. **That's all.** After BUILD OK, the codespace saves the work and sends it to GitHub by itself, and GitHub makes the firmware for the student's firmware page. Don't run git or any other step to send it.
 5. **Tell the student, in this order:**
    - In three to five plain sentences, what the board will do and how the code makes it happen.
    - What to do: "In about 2 minutes, open your firmware page, pick **<name>** at the top of the list, and click **Put it on my board**."
    - Exactly what to test: "Press Button 1. The servo should swing to 35 degrees and the ring should turn blue."
-6. **When it doesn't work**, ask what they saw and what they expected. Add `Serial.println()` messages that say what the code is doing, build again (which publishes), and ask them to open **Logs & Console** on the firmware page and copy what it shows back to you.
+6. **When it doesn't work**, ask what they saw and what they expected. Add `Serial.println()` messages that say what the code is doing, build again, and ask them to open **Logs & Console** on the firmware page and copy what it shows back to you.
 
 If you can't run commands (for example you're answering in a chat with no terminal), still put the code in `projects/<name>/<name>.ino`; GitHub builds it when the change is saved to the main branch.
 
 The firmware page is `https://mustangwayrobots.github.io/BotBench/?u=<github-username>` (add `&r=<repo-name>` if the repo isn't called `botbench`). Work it out from the git remote and give the student the real link.
+
+## Python and tools are ready
+
+Python, arduino-cli, the ESP32 core and every library are already installed. **Never** set up Python: don't select an interpreter, create a virtual environment, or run pip. Just run `tools/bb`.
 
 ## How to write the code
 
@@ -72,8 +76,8 @@ The screen, tilt sensor and distance sensor share one I2C bus. Start it once wit
 
 ## Coming back to a project
 
-- When the student says "keep working on <name>" (or "the servo one from last week"), run `tools/bb list` to find it, read `projects/<name>/<name>.ino`, tell them in two sentences what it does now, then make the change they ask for **in that same project** and build it (which publishes).
-- The firmware page shows a **version code** for every build (like `a1b2c3d`). If the student wants to go back to an older version ("the one from Tuesday", "version a1b2c3d"), run `tools/bb history <name>`, then `tools/bb restore <name> <code>`, which brings it back, builds it and publishes it. Old firmware stays on the page either way.
+- When the student says "keep working on <name>" (or "the servo one from last week"), run `tools/bb list` to find it, read `projects/<name>/<name>.ino`, tell them in two sentences what it does now, then make the change they ask for **in that same project** and build it.
+- The firmware page shows a **version code** for every build (like `a1b2c3d`). If the student wants to go back to an older version ("the one from Tuesday", "version a1b2c3d"), run `tools/bb history <name>`, then `tools/bb restore <name> <code>`, which brings it back and builds it. Old firmware stays on the page either way.
 
 ## Managing projects and firmware
 
@@ -81,9 +85,9 @@ Students manage everything by asking you. Always say what you're about to do and
 
 | The student says | You run |
 |---|---|
-| "rename hello-me to name-badge" | `tools/bb rename hello-me name-badge` (publishes by itself) |
-| "put the servo one away" / "archive it" | `tools/bb archive <name>` (publishes by itself). Archived projects are kept in `archive/` and can come back with `tools/bb unarchive <name>`. |
-| "delete my test project" | Suggest archiving first. If they still want it gone: `tools/bb delete <name>` (publishes by itself). |
+| "rename hello-me to name-badge" | `tools/bb rename hello-me name-badge` (saves by itself) |
+| "put the servo one away" / "archive it" | `tools/bb archive <name>` (saves by itself). Archived projects are kept in `archive/` and can come back with `tools/bb unarchive <name>`. |
+| "delete my test project" | Suggest archiving first. If they still want it gone: `tools/bb delete <name>` (saves by itself). |
 | "take the old firmware off my page" | `tools/bb firmware` to list it, then `tools/bb firmware remove <id>` for one build, or `tools/bb firmware remove <project>` for every build of a project. This changes the page straight away and doesn't need publishing. |
 
 Renaming doesn't rename old firmware on the page; it keeps the old name, which is fine. Never remove the `hello` project or firmware unless a club leader asks.

@@ -3,8 +3,8 @@
 
   bb setup              install the ESP32 core and libraries (pinned versions)
   bb new <name>         start a new project in projects/<name>/
-  bb build <name> ["<what>"]  compile a project; if it works, publish it straight away
-                        (save and send to GitHub; the firmware page updates in about 2 minutes)
+  bb build <name> ["<what>"]  compile a project; if it works, it goes to the firmware page by itself
+                        (in a codespace the autosave helper sends it; the page updates in about 2 minutes)
   bb list               list the projects
   bb publish "<what>"   publish again without building (normally not needed)
   bb restore <name> <version code>  bring back an older version of a project, build and publish it
@@ -93,8 +93,8 @@ def build(name, message=None):
     if not merged:
         sys.exit("Build worked but no merged .bin was made. Check the ESP32 core version.")
     print(f"\nBUILD OK: {name} compiles. Firmware: {merged[0].relative_to(ROOT)}")
-    # Publishing is part of a good build, so the student never waits on a separate step.
-    save(message or f"{name}: update", strict=False)
+    # A good build goes to the firmware page by itself, so there's no separate step.
+    queue(message or f"{name}: update")
 
 
 def projects():
@@ -103,6 +103,30 @@ def projects():
 
 def publish(message):
     save(message, strict=True)
+
+
+SEND_QUEUE = BUILD / ".send-queue"        # the codespace's autosave helper watches this file
+AUTOSAVE_PID = BUILD / ".autosave.pid"
+
+
+def autosave_running():
+    try:
+        os.kill(int(AUTOSAVE_PID.read_text().strip()), 0)
+        return True
+    except Exception:
+        return False
+
+
+def queue(message):
+    """Hand the work to the codespace's autosave helper, which sends it to GitHub in a few seconds.
+    Without the helper (for example on a laptop), send it straight away."""
+    if autosave_running():
+        BUILD.mkdir(exist_ok=True)
+        with open(SEND_QUEUE, "a") as f:
+            f.write(message.replace("\n", " ") + "\n")
+        print("\nSAVED. It shows up on your firmware page in about 2 minutes.")
+    else:
+        save(message, strict=False)
 
 
 def save(message, strict=True):
@@ -120,7 +144,7 @@ def save(message, strict=True):
     elif strict:
         sys.exit("Couldn't send the work to GitHub. Check the internet connection and try again.")
     else:
-        print("\nSAVED here, but couldn't send it to GitHub just now. It goes with the next build or publish.")
+        print("\nSAVED here, but couldn't send it to GitHub just now. It goes with the next build.")
 
 
 def git(*args, **kw):
@@ -143,7 +167,7 @@ def rename(old, new_name):
     if ino.exists():
         git("mv", str(ino.relative_to(ROOT)), f"projects/{new_name}/{new_name}.ino", check=True)
     print(f"Renamed {old} to {new_name}.")
-    save(f"Rename {old} to {new_name}", strict=False)
+    queue(f"Rename {old} to {new_name}")
 
 
 def archive(name):
@@ -153,7 +177,7 @@ def archive(name):
         sys.exit(f"archive/{name} already exists.")
     git("mv", f"projects/{name}", f"archive/{name}", check=True)
     print(f"Moved {name} to archive/. Its firmware stays on the firmware page.")
-    save(f"Archive {name}", strict=False)
+    queue(f"Archive {name}")
 
 
 def unarchive(name):
@@ -162,7 +186,7 @@ def unarchive(name):
         sys.exit(f"projects/{name} already exists.")
     git("mv", f"archive/{name}", f"projects/{name}", check=True)
     print(f"{name} is back in projects/.")
-    save(f"Unarchive {name}", strict=False)
+    queue(f"Unarchive {name}")
 
 
 def delete(name):
@@ -170,7 +194,7 @@ def delete(name):
     git("rm", "-r", "-q", "-f", "--ignore-unmatch", f"projects/{name}", check=True)
     shutil.rmtree(PROJECTS / name, ignore_errors=True)
     print(f"Deleted projects/{name}. Its firmware stays on the firmware page unless you remove it too.")
-    save(f"Delete {name}", strict=False)
+    queue(f"Delete {name}")
 
 
 def restore(name, code):
