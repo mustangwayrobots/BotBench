@@ -41,6 +41,8 @@ The same steps are below if you'd rather read them here.
 
 When you finish, close the tab. Your work is saved.
 
+**Closed the chat by mistake?** Press **Ctrl + Alt + I**, or click the small Copilot icon at the top of the screen next to the search box.
+
 ## Coming back days later
 
 Your work is saved on GitHub, so nothing is lost when you close the tab.
