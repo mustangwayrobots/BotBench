@@ -9,18 +9,56 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/mwr.css">
 <style>
-  .you { display: grid; grid-template-columns: 1fr auto; gap: .6rem; margin-top: .8rem; }
+  /* Stage tabs: At home / First club day / Every club day / Help */
+  .stages { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin-bottom: 1.25rem; }
+  .stages button { cursor: pointer; padding: .7rem .4rem; border-radius: 12px; border: 1px solid var(--border-2); background: rgba(255,255,255,.02); color: var(--muted); font: 600 .85rem 'Inter', sans-serif; line-height: 1.25; }
+  .stages button small { display: block; font: 500 .68rem 'JetBrains Mono', monospace; color: var(--dim); letter-spacing: .5px; margin-top: .15rem; }
+  .stages button[aria-selected="true"] { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.1); }
+  .stages button.done small { color: var(--ok); }
+
+  /* One step at a time */
+  .progress { display: flex; gap: .35rem; margin-bottom: 1.2rem; }
+  .progress span { flex: 1; height: 5px; border-radius: 3px; background: var(--border-2); }
+  .progress span.on { background: var(--accent); box-shadow: 0 0 8px var(--accent-glow); }
+  .stepcount { font-family: 'JetBrains Mono', monospace; font-size: .72rem; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; }
+  .one h2 { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; letter-spacing: 1px; margin: .3rem 0 .6rem; }
+  .one p.big { font-size: 1.05rem; color: var(--text); }
+  .one .why { color: var(--muted); font-size: .92rem; margin-top: .5rem; }
+  .how { margin-top: 1.1rem; border-top: 1px solid var(--border); padding-top: .9rem; }
+  .how summary { cursor: pointer; color: var(--accent); font-size: .88rem; font-weight: 600; list-style: none; }
+  .how summary::-webkit-details-marker { display: none; }
+  .how summary::before { content: "▸ "; }
+  .how[open] summary::before { content: "▾ "; }
+  .how ol, .how ul { padding-left: 1.2rem; display: grid; gap: .35rem; margin-top: .6rem; color: var(--muted); font-size: .92rem; }
+  .nav { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-top: 1.6rem; }
+  .nav .btn { font-size: .78rem; padding: .85rem 1.4rem; }
+  .bigbtn { margin-top: 1rem; }
+  .you { margin-top: 1rem; }
   .you input { width: 100%; padding: .8rem 1rem; background: var(--bg-2); color: var(--text); border: 1px solid var(--border-2); border-radius: 10px; font: 500 .95rem 'Inter', sans-serif; }
   .you input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
-  .mylinks { display: grid; gap: .4rem; margin-top: .9rem; font-size: .9rem; }
-  .mylinks a { font-family: 'JetBrains Mono', monospace; font-size: .82rem; overflow-wrap: anywhere; }
-  .section-label { width: 100%; max-width: 720px; margin: 1.2rem 0 .6rem; }
-  .tip { margin-top: .6rem; font-size: .86rem; color: var(--dim); }
-  .tip b { color: var(--muted); }
+  .copybox { display: flex; gap: .5rem; align-items: stretch; margin-top: .8rem; }
+  .copybox .ask { flex: 1; margin: 0; }
+  .finish { text-align: center; }
+  .finish .emoji { font-size: 2.6rem; }
+
+  /* Every club day: three tiles */
+  .loop { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-top: 1rem; }
+  .loop > div { display: flex; flex-direction: column; align-items: flex-start; background: var(--bg-2); border: 1px solid var(--border-2); border-radius: 12px; padding: 1rem; }
+  .loop .n { font-family: 'Orbitron', sans-serif; font-weight: 800; color: var(--accent); font-size: 1.3rem; }
+  .loop h3 { font-size: .95rem; margin: .2rem 0 .3rem; }
+  .loop p { color: var(--muted); font-size: .88rem; }
+  .loop .btn { margin-top: auto; }
+  .loop p { margin-bottom: .8rem; }
+
+  .helpcard details.help { padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
+  .helpcard details.help:last-child { border-bottom: none; }
   .ideas { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; font-size: .92rem; }
   .ideas dt { font-family: 'JetBrains Mono', monospace; font-size: .74rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; padding-top: .2rem; }
-  .ideas dd { color: var(--muted); }
-  @media (max-width: 560px) { .ideas { grid-template-columns: 1fr; gap: .1rem; } .ideas dd { margin-bottom: .5rem; } .you { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) {
+    .stages { grid-template-columns: repeat(2, 1fr); }
+    .loop { grid-template-columns: 1fr; }
+    .ideas { grid-template-columns: 1fr; gap: .1rem; }
+  }
 </style>
 </head>
 <body>
@@ -35,192 +73,85 @@
     <div class="bolt">🤖</div>
     <div class="eyebrow">BotBench S3 · Student guide</div>
     <h1>Build robots with AI</h1>
-    <p class="subtitle"><b>You don't need to know how to code.</b> Tell an AI helper what you want the board to do, in your own words. It writes the code, and you put it on your board with one click.</p>
-    <nav class="toc">
-      <a href="#need">What you need</a><a href="#setup">First-time setup</a><a href="#every">Every session</a><a href="#later">Coming back</a><a href="#tidy">Tidying up</a><a href="#ideas">Ideas</a>
-    </nav>
+    <p class="subtitle"><b>No coding needed.</b> You tell an AI what you want the board to do. It writes the code, and you put it on your board with one click.</p>
   </header>
 
-  <section class="card" id="need">
+  <div class="stages" role="tablist">
+    <button role="tab" data-stage="home">At home<small>2 steps · 10 min</small></button>
+    <button role="tab" data-stage="first">First club day<small>3 steps</small></button>
+    <button role="tab" data-stage="every">Every club day<small>ask · flash · test</small></button>
+    <button role="tab" data-stage="help">Help &amp; ideas<small>when you need it</small></button>
+  </div>
+
+  <!-- One card. The script shows one step of the chosen stage at a time. -->
+  <section class="card" id="wizard">
     <div class="card-pad">
-      <div class="kicker">Before you start</div>
-      <h2 class="title">What you need</h2>
-      <ul class="muted" style="padding-left:1.2rem;display:grid;gap:.35rem">
-        <li>A <b>Chromebook or computer with Chrome</b> (or Edge). Safari and Firefox can't talk to the board.</li>
-        <li>Your <b>BotBench board</b> and a <b>USB cable</b>.</li>
-        <li>Your <b>school Google account</b>, or another email address. You must be <b>13 or older</b>.</li>
-      </ul>
-      <p class="tip"><b>Tip:</b> keep this page open in its own tab. Hold <kbd>Ctrl</kbd> when you click a link below so it opens in a new tab.</p>
+      <div class="progress" id="bar"></div>
+      <div class="one" id="stepbox"></div>
+      <div class="nav">
+        <button class="btn btn-ghost" id="back">Back</button>
+        <button class="btn btn-primary" id="next">Next</button>
+      </div>
     </div>
   </section>
 
-  <div class="section-label" id="setup"><div class="kicker">Do this once, with a club helper</div></div>
-
-  <section class="card">
-    <div class="steps">
-      <section class="step">
-        <div class="step-num gold">1</div>
+  <section class="card" id="every" hidden>
+    <div class="card-pad">
+      <div class="kicker">Every club day</div>
+      <h2 class="title">Ask, flash, test</h2>
+      <div class="loop">
         <div>
-          <h3>Make a GitHub account</h3>
-          <p>GitHub is where your projects are saved and turned into firmware. <span class="small">You can do Steps 1 and 2 at home.</span></p>
-          <ol>
-            <li>Go to <a href="https://github.com/signup" target="_blank" rel="noopener">github.com/signup</a>.</li>
-            <li>Click <b>Continue with Google</b> and pick your <b>school account</b>, so there's no new password to remember. <span class="small">(If your school blocks that, sign up with an email and a new password.)</span></li>
-            <li>Pick a <b>username</b>. Don't use your full real name: something like <code>sam-builds-bots</code>.</li>
-          </ol>
+          <div class="n">1</div>
+          <h3>Open your AI</h3>
+          <p>Click your <b>botbench</b> codespace. Make the chat big with ⤢.</p>
+          <a class="btn btn-primary" href="https://github.com/codespaces" target="_blank" rel="noopener">Open my AI</a>
         </div>
-      </section>
-      <section class="step">
-        <div class="step-num gold">2</div>
         <div>
-          <h3>Turn on the AI helper</h3>
-          <ol>
-            <li>Go to <a href="https://github.com/copilot" target="_blank" rel="noopener">github.com/copilot</a> while signed in.</li>
-            <li>If it asks, click to start using <b>Copilot Free</b>.</li>
-          </ol>
+          <div class="n">2</div>
+          <h3>Ask for one thing</h3>
+          <p>Be exact: which button, what colour, how far. End with "publish it".</p>
         </div>
-      </section>
-      <section class="step">
-        <div class="step-num">3</div>
         <div>
-          <h3>Make your own copy</h3>
-          <p>You get your own copy of BotBench, where your work is saved.</p>
-          <div class="btn-row"><a class="btn btn-primary" id="copybtn" href="https://github.com/new?template_name=BotBench&template_owner=mustangwayrobots" target="_blank" rel="noopener">Make my copy</a></div>
-          <ol style="margin-top:.8rem">
-            <li><b>Repository name:</b> type <code>botbench</code>.</li>
-            <li>Leave it <b>Public</b>, so your firmware page works. Never put your full name, address or photos of yourself in it.</li>
-            <li>Click <b>Create repository</b>. GitHub starts building your first firmware straight away.</li>
-          </ol>
-          <p style="margin-top:.9rem">Type your GitHub username here and this page fills in your own links:</p>
-          <div class="you"><input id="user" placeholder="your GitHub username" autocomplete="off" spellcheck="false" aria-label="Your GitHub username"></div>
-          <div class="mylinks" id="mylinks" hidden>
-            <div>Your copy: <a id="l-repo" target="_blank" rel="noopener"></a></div>
-            <div>Your firmware page: <a id="l-fw" target="_blank" rel="noopener"></a> <span class="small">(bookmark it)</span></div>
-          </div>
+          <div class="n">3</div>
+          <h3>Flash and test</h3>
+          <p>Two minutes later, put it on your board. Tell the AI what you saw.</p>
+          <a class="btn btn-primary fwlink" href="#" target="_blank" rel="noopener">Flash my board</a>
         </div>
-      </section>
-      <section class="step">
-        <div class="step-num">4</div>
-        <div>
-          <h3>Start the AI chat</h3>
-          <ol>
-            <li>On your copy's page, click the green <b>Code</b> button, then the <b>Codespaces</b> tab, then <b>Create codespace on main</b>.</li>
-            <li>A new tab opens. <b>The first time it takes about 5 minutes.</b> Leave it loading and do Step 5 while you wait.</li>
-          </ol>
-        </div>
-      </section>
-      <section class="step">
-        <div class="step-num">5</div>
-        <div>
-          <h3>Turn on your firmware page</h3>
-          <ol>
-            <li>On your copy, click <b>Settings</b> (the ⚙️ tab), then <b>Pages</b> on the left.</li>
-            <li>Under <b>Branch</b>, pick <b>gh-pages</b> (not <i>main</i>), leave <b>/ (root)</b>, and click <b>Save</b>. <span class="small">If gh-pages isn't listed yet, wait a minute and reload.</span></li>
-            <li>A minute later, open your firmware page (link in Step 3). If it shows guide text instead of a firmware list, the branch is set to <i>main</i>: change it to <b>gh-pages</b>.</li>
-          </ol>
-        </div>
-      </section>
-      <section class="step">
-        <div class="step-num">6</div>
-        <div>
-          <h3>Meet the AI</h3>
-          <ol>
-            <li>Back in the codespace tab, there's a <b>Chat</b> panel on the right. Click <b>⤢</b> at its top-right corner so the chat fills the screen. Ignore everything else: the AI looks after the code for you.</li>
-            <li>Type <code>hi</code> and click the <b>↑ send arrow</b>. If it asks you to sign in or turn on Copilot, say yes.</li>
-            <li>Leave the chat settings as they are. When the AI asks permission to do something, click <b>Allow</b>.</li>
-          </ol>
-        </div>
-      </section>
-      <section class="step">
-        <div class="step-num">7</div>
-        <div>
-          <h3>Your first project</h3>
-          <p>Copy this into the chat, change the name and colour, and send it:</p>
-          <div class="ask">Make a project called <b>hello-me</b> that shows my name, <b>Sam</b>, on the screen and lights the LED ring <b>green</b>. Then publish it.</div>
-          <p class="tip">The AI writes the code, checks it, and publishes it. It tells you when it's done.</p>
-        </div>
-      </section>
-      <section class="step">
-        <div class="step-num">8</div>
-        <div>
-          <h3>Put it on your board</h3>
-          <ol>
-            <li>Plug in your BotBench. About 2 minutes after the AI says it's published, open your firmware page.</li>
-            <li>Your newest firmware is at the top. Click <b>Put it on my board</b>, pick the port, click <b>Connect</b>, then <b>Install</b>.</li>
-            <li>Wait about 30 seconds. The board restarts and runs your project. 🎉</li>
-          </ol>
-        </div>
-      </section>
+      </div>
+      <p class="ask" style="margin-top:1.1rem">When I press Button 1, turn the servo to 35 degrees and beep. Publish it.</p>
+      <p class="small" style="margin-top:.8rem">Close the tab when you're done. Your work is saved. Need more? See <a href="#" data-goto="help">Help &amp; ideas</a>.</p>
     </div>
   </section>
 
-  <section class="card" id="every">
+  <section class="card helpcard" id="help" hidden>
     <div class="card-pad">
-      <div class="kicker">Every session</div>
-      <h2 class="title">Ask, install, test, repeat</h2>
-      <ol class="muted" style="padding-left:1.2rem;display:grid;gap:.45rem">
-        <li>Open <a href="https://github.com/codespaces" target="_blank" rel="noopener">github.com/codespaces</a> and click your <b>botbench</b> codespace. Click <b>⤢</b> on the Chat panel to make it big.</li>
-        <li>Ask for the next thing. Be exact: numbers, colours, which button.<div class="ask">When I press Button 1, turn the servo to 35 degrees and beep.</div></li>
-        <li>Open your firmware page, pick it, and put it on the board.</li>
-        <li>Test it. If it's not right, tell the AI exactly what you saw.<div class="ask">The servo moved but there was no beep.</div></li>
-        <li>Sometimes ask <b>why</b>.<div class="ask">Explain in simple words how the button makes the servo move.</div></li>
-      </ol>
-      <p class="tip">Close the tab when you're done. The codespace stops by itself. Free accounts get about 60 hours a month.</p>
-    </div>
-  </section>
-
-  <section class="card" id="later">
-    <div class="card-pad">
-      <div class="kicker">Days later</div>
-      <h2 class="title">Coming back to a project</h2>
-      <p class="muted">Your work is saved on GitHub, so nothing is lost when you close the tab. Reopen your codespace and tell the AI which project:</p>
-      <div class="ask">Let's keep working on hello-me. Now make the ring flash when I press Button 1.</div>
-      <p class="muted" style="margin-top:.8rem">Forgot the name? Ask <i>"What projects do I have?"</i>. Want an older version? Your firmware page shows a <b>version code</b> for each build:</p>
-      <div class="ask">Go back to version a1b2c3d of hello-me.</div>
-      <p class="tip">Codespace gone? They're deleted after 30 days unused. Make a new one (Step 4): your projects are all still there.</p>
-    </div>
-  </section>
-
-  <section class="card" id="tidy">
-    <div class="card-pad">
-      <div class="kicker">Housekeeping</div>
-      <h2 class="title">Tidying up</h2>
-      <p class="muted">Just ask the AI. It checks with you before deleting anything.</p>
-      <div class="ask">Rename hello-me to name-badge.</div>
-      <div class="ask">Archive the servo-test project.</div>
-      <div class="ask">Take the old hello-me firmware off my firmware page.</div>
-      <p class="tip">Archived projects are put away, not deleted, and you can ask for them back. Every other firmware stays on your page, so you can always show your teacher.</p>
-    </div>
-  </section>
-
-  <section class="card" id="ideas">
-    <div class="card-pad">
-      <div class="kicker">Level up</div>
-      <h2 class="title">Ideas to try</h2>
-      <dl class="ideas">
-        <dt>React</dt><dd>"Each button plays a different note and changes the ring colour."</dd>
-        <dt>Move</dt><dd>"Turn the stepper half a turn every time I press the bump switch."</dd>
-        <dt>Sense</dt><dd>"Show the distance in centimetres on the screen and beep faster as my hand gets closer."</dd>
-        <dt>Combine</dt><dd>"Make a door lock: when I tap the right RFID card the servo opens and the ring goes green."</dd>
-        <dt>Your robot</dt><dd>"I found this robot online [link]. Which of my BotBench parts does it need, and how would I wire them to my own ESP32?"</dd>
-      </dl>
-    </div>
-  </section>
-
-  <section class="card">
-    <div class="card-pad">
-      <details class="help">
-        <summary>Stuck? Common problems</summary>
-        <div class="body">
-          <ol>
-            <li><b>Board not in the port list:</b> try another cable (some only charge). Then hold <b>BOOT</b>, tap <b>RESET</b>, let go of BOOT, and try again.</li>
-            <li><b>Firmware page says 404:</b> Step 5 isn't done yet, or your first build is still running (check the <b>Actions</b> tab of your copy).</li>
-            <li><b>New firmware doesn't show up:</b> in the Actions tab, a red ❌ means the build failed. Tell the AI "the build failed" and it will fix it.</li>
-            <li><b>Enter doesn't send in the chat:</b> click the ↑ arrow.</li>
-            <li><b>The AI says you've run out:</b> the free plan has a monthly limit. Tell a club helper.</li>
-          </ol>
-        </div>
-      </details>
+      <details class="help"><summary>Coming back to a project</summary><div class="body">
+        <p>Open your AI and say which project:</p>
+        <p class="ask">Let's keep working on hello-me. Now make the ring flash when I press Button 1.</p>
+        <p style="margin-top:.6rem">Forgot the name? Ask <b>"What projects do I have?"</b> Want an older version? The firmware page shows a code for each one: <b>"Go back to version a1b2c3d of hello-me."</b></p>
+      </div></details>
+      <details class="help"><summary>Tidying up</summary><div class="body">
+        <p>Just ask. The AI checks with you before deleting anything.</p>
+        <p class="ask">Rename hello-me to name-badge.</p>
+        <p class="ask">Archive the servo-test project.</p>
+        <p class="ask">Take the old hello-me firmware off my firmware page.</p>
+      </div></details>
+      <details class="help"><summary>Ideas to try</summary><div class="body">
+        <dl class="ideas">
+          <dt>React</dt><dd>"Each button plays a different note and changes the ring colour."</dd>
+          <dt>Move</dt><dd>"Turn the stepper half a turn every time I press the bump switch."</dd>
+          <dt>Sense</dt><dd>"Show the distance in centimetres on the screen and beep faster as my hand gets closer."</dd>
+          <dt>Combine</dt><dd>"Make a door lock: when I tap the right RFID card the servo opens and the ring goes green."</dd>
+          <dt>Your robot</dt><dd>"I found this robot online [link]. Which of my BotBench parts does it need, and how would I wire them to my own ESP32?"</dd>
+        </dl>
+      </div></details>
+      <details class="help"><summary>Stuck? Common problems</summary><div class="body"><ul style="padding-left:1.2rem;display:grid;gap:.4rem">
+        <li><b>Board not in the port list:</b> try another cable (some only charge). Then hold BOOT, tap RESET, let go of BOOT, and try again.</li>
+        <li><b>Firmware doesn't show up:</b> wait 2 minutes and click Check again. Still nothing? Tell the AI "my firmware didn't show up" and it will check the build.</li>
+        <li><b>Enter doesn't send in the chat:</b> click the ↑ arrow.</li>
+        <li><b>Codespace gone:</b> they're deleted after 30 days unused. Go to First club day, step 2. Your projects are all still there.</li>
+        <li><b>The AI says you've run out:</b> the free plan has a monthly limit. Tell a club helper.</li>
+      </ul></div></details>
     </div>
   </section>
 
@@ -233,29 +164,130 @@
   // The template students copy. Change this one line if the template repo moves.
   const TEMPLATE = { owner: "mustangwayrobots", repo: "BotBench" };
   const $ = (id) => document.getElementById(id);
-  // This guide lives only on the club's site. A student's copy of it sends them there instead.
   const clubHost = TEMPLATE.owner.toLowerCase() + ".github.io";
+  // This guide lives only on the club's site. A student's copy of it sends them there instead.
   if (location.hostname.endsWith(".github.io") && location.hostname !== clubHost) {
     location.replace("https://" + clubHost + "/" + TEMPLATE.repo + "/start/");
   }
   const src = "https://github.com/" + TEMPLATE.owner + "/" + TEMPLATE.repo;
   $("srclink").href = src; $("footsrc").href = src;
-  $("copybtn").href = "https://github.com/new?template_name=" + TEMPLATE.repo + "&template_owner=" + TEMPLATE.owner;
+  const copyUrl = "https://github.com/new?template_name=" + TEMPLATE.repo + "&template_owner=" + TEMPLATE.owner;
 
-  function fill(u) {
-    u = (u || "").trim().replace(/^@/, "");
-    const ok = /^[A-Za-z0-9-]{1,39}$/.test(u);
-    $("mylinks").hidden = !ok;
-    if (!ok) return;
-    const repo = "https://github.com/" + u + "/botbench";
-    const fw = "https://" + u.toLowerCase() + ".github.io/botbench/";
-    $("l-repo").href = repo; $("l-repo").textContent = repo.replace("https://", "");
-    $("l-fw").href = fw; $("l-fw").textContent = fw.replace("https://", "");
-    try { localStorage.setItem("bb-user", u); } catch (e) {}
+  // Small memory in the browser: the student's username and how far they got.
+  const store = {
+    get(k) { try { return localStorage.getItem("bb-" + k) || ""; } catch (e) { return ""; } },
+    set(k, v) { try { localStorage.setItem("bb-" + k, v); } catch (e) {} }
+  };
+  const user = () => store.get("user");
+  const fwUrl = () => "https://" + clubHost + "/" + TEMPLATE.repo + "/" + (user() ? "?u=" + encodeURIComponent(user()) : "");
+  const aiUrl = () => user() ? "https://codespaces.new/" + user() + "/botbench" : "https://github.com/codespaces";
+
+  const STAGES = {
+    home: { next: "first", steps: [
+      { title: "Make a GitHub account",
+        big: "Sign up at GitHub with your <b>school Google account</b>.",
+        why: "GitHub is where your projects are saved.",
+        button: { label: "Sign up", href: "https://github.com/signup" },
+        how: `<ol><li>Click <b>Continue with Google</b> and pick your school account. (If that's blocked, use an email and a new password.)</li>
+              <li>Pick a username that isn't your real name, like <code>sam-builds-bots</code>.</li></ol>` },
+      { title: "Turn on the AI helper",
+        big: "Open Copilot and start <b>Copilot Free</b>.",
+        why: "This is the AI that writes your code.",
+        button: { label: "Open Copilot", href: "https://github.com/copilot" },
+        how: `<ol><li>Make sure you're signed in to GitHub.</li><li>If it asks, click to start using <b>Copilot Free</b>. That's all.</li></ol>` },
+      { finish: true, title: "You're ready for club",
+        big: "Bring your Chromebook, your board and a USB cable. A club helper will do the next part with you." }
+    ]},
+    first: { next: "every", steps: [
+      { title: "Make your own copy",
+        big: "Make your own copy of BotBench and call it <code>botbench</code>.",
+        why: "Everything you make is saved there.",
+        button: { label: "Make my copy", href: copyUrl },
+        username: true,
+        how: `<ol><li>In <b>Repository name</b>, type <code>botbench</code>.</li>
+              <li>Leave it <b>Public</b>. Never put your full name, address or photos in it.</li>
+              <li>Click <b>Create repository</b>.</li></ol>` },
+      { title: "Open your AI",
+        big: "Start your codespace, then make the chat fill the screen.",
+        why: "The first time takes about 5 minutes. After that it opens in seconds.",
+        button: { label: "Open my AI", href: aiUrl },
+        how: `<ol><li>Click <b>Create codespace</b> and wait for it to load.</li>
+              <li>Find the <b>Chat</b> panel on the right and click <b>⤢</b> at its top corner.</li>
+              <li>Type <b>hi</b> and click the <b>↑</b> arrow. If it asks you to sign in or allow something, say yes.</li></ol>` },
+      { title: "Your first project",
+        big: "Copy this into the chat, put in your name and colour, and send it:",
+        ask: "Make a project called hello-me that shows my name, Sam, on the screen and lights the LED ring green. Then publish it.",
+        why: "The AI writes the code and tells you when it's published. Then wait about 2 minutes.",
+        button: { label: "Put it on my board", href: fwUrl },
+        how: `<ol><li>Plug in your BotBench with the USB cable.</li>
+              <li>Click <b>Put it on my board</b>, pick the port, click <b>Connect</b>, then <b>Install</b>.</li>
+              <li>Wait about 30 seconds. The board restarts and runs your project. 🎉</li></ol>` },
+      { finish: true, title: "You did it!",
+        big: "From now on, every club day is just three things: ask, flash, test." }
+    ]}
+  };
+
+  let stage = "home", idx = 0;
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+
+  function show(newStage, newIdx) {
+    stage = newStage; idx = newIdx || 0;
+    store.set("stage", stage); store.set("idx", String(idx));
+    document.querySelectorAll(".stages button").forEach(b => {
+      b.setAttribute("aria-selected", b.dataset.stage === stage);
+      const order = ["home", "first", "every"];
+      b.classList.toggle("done", order.indexOf(b.dataset.stage) >= 0 && order.indexOf(b.dataset.stage) < order.indexOf(store.get("reached") || "home"));
+    });
+    const wizard = !!STAGES[stage];
+    $("wizard").hidden = !wizard; $("every").hidden = stage !== "every"; $("help").hidden = stage !== "help";
+    document.querySelectorAll(".fwlink").forEach(a => a.href = fwUrl());
+    if (!wizard) return;
+
+    const steps = STAGES[stage].steps, s = steps[idx], real = steps.filter(x => !x.finish).length;
+    $("bar").innerHTML = steps.filter(x => !x.finish).map((_, i) => `<span class="${i <= idx ? "on" : ""}"></span>`).join("");
+    const href = s.button ? (typeof s.button.href === "function" ? s.button.href() : s.button.href) : "";
+    $("stepbox").innerHTML = `
+      <div class="${s.finish ? "finish" : ""}">
+        ${s.finish ? `<div class="emoji">🎉</div>` : `<div class="stepcount">Step ${idx + 1} of ${real}</div>`}
+        <h2>${s.title}</h2>
+        <p class="big">${s.big}</p>
+        ${s.ask ? `<div class="copybox"><p class="ask" id="asktext">${esc(s.ask)}</p><button class="btn btn-ghost" id="copyask">Copy</button></div>` : ""}
+        ${s.why ? `<p class="why">${s.why}</p>` : ""}
+        ${s.button ? `<a class="flash-btn bigbtn" href="${href}" target="_blank" rel="noopener">${s.button.label}</a>` : ""}
+        ${s.username ? `<div class="you"><label class="field" for="user">Then type your GitHub username</label>
+            <input id="user" placeholder="sam-builds-bots" autocomplete="off" spellcheck="false" value="${esc(user())}"></div>` : ""}
+        ${s.how ? `<details class="how"><summary>Show me how</summary>${s.how}</details>` : ""}
+      </div>`;
+    $("back").style.visibility = idx === 0 ? "hidden" : "visible";
+    const last = idx === steps.length - 1;
+    $("next").textContent = last ? (stage === "home" ? "Got it" : "Go to every club day") : (steps[idx + 1].finish ? "Done" : "Next");
+    if (s.username) {
+      $("user").addEventListener("input", (e) => {
+        const u = e.target.value.trim().replace(/^@/, "");
+        store.set("user", /^[A-Za-z0-9-]{1,39}$/.test(u) ? u : "");
+      });
+    }
+    if (s.ask) $("copyask").addEventListener("click", () => {
+      navigator.clipboard && navigator.clipboard.writeText(s.ask).then(() => { $("copyask").textContent = "Copied"; });
+    });
   }
-  let saved = ""; try { saved = localStorage.getItem("bb-user") || ""; } catch (e) {}
-  $("user").value = saved; fill(saved);
-  $("user").addEventListener("input", (e) => fill(e.target.value));
+
+  $("next").addEventListener("click", () => {
+    const st = STAGES[stage];
+    if (idx < st.steps.length - 1) return show(stage, idx + 1);
+    const order = ["home", "first", "every"];
+    if (order.indexOf(st.next) > order.indexOf(store.get("reached") || "home")) store.set("reached", st.next);
+    show(stage === "home" ? "home" : st.next, stage === "home" ? idx : 0);
+  });
+  $("back").addEventListener("click", () => show(stage, Math.max(0, idx - 1)));
+  document.querySelectorAll(".stages button").forEach(b => b.addEventListener("click", () => show(b.dataset.stage, 0)));
+  document.querySelectorAll("[data-goto]").forEach(a => a.addEventListener("click", (e) => { e.preventDefault(); show(a.dataset.goto, 0); }));
+
+  // Start where the student left off. Someone who finished setup lands on "Every club day".
+  const saved = store.get("stage");
+  if (store.get("reached") === "every" && saved !== "help") show("every", 0);
+  else show(STAGES[saved] || saved === "every" || saved === "help" ? saved : "home", saved && STAGES[saved] ? Math.min(+store.get("idx") || 0, STAGES[saved].steps.length - 1) : 0);
 </script>
 </body>
 </html>
