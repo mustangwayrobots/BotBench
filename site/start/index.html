@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="../assets/mwr.css">
 <style>
-  /* Stage tabs: At home / First club day / Every club day / Help */
-  .stages { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin-bottom: 1.25rem; }
+  /* Stage tabs: First club day / Every club day / Help */
+  .stages { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-bottom: 1.25rem; }
   .stages button { cursor: pointer; padding: .7rem .4rem; border-radius: 12px; border: 1px solid var(--border-2); background: rgba(255,255,255,.02); color: var(--muted); font: 600 .85rem 'Inter', sans-serif; line-height: 1.25; }
   .stages button small { display: block; font: 500 .68rem 'JetBrains Mono', monospace; color: var(--dim); letter-spacing: .5px; margin-top: .15rem; }
   .stages button[aria-selected="true"] { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.1); }
@@ -55,7 +55,7 @@
   .ideas { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; font-size: .92rem; }
   .ideas dt { font-family: 'JetBrains Mono', monospace; font-size: .74rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; padding-top: .2rem; }
   @media (max-width: 560px) {
-    .stages { grid-template-columns: repeat(2, 1fr); }
+    .stages { grid-template-columns: 1fr; }
     .loop { grid-template-columns: 1fr; }
     .ideas { grid-template-columns: 1fr; gap: .1rem; }
   }
@@ -77,8 +77,7 @@
   </header>
 
   <div class="stages" role="tablist">
-    <button role="tab" data-stage="home">At home<small>2 steps · 10 min</small></button>
-    <button role="tab" data-stage="first">First club day<small>3 steps</small></button>
+    <button role="tab" data-stage="first">First club day<small>5 steps</small></button>
     <button role="tab" data-stage="every">Every club day<small>ask · flash · test</small></button>
     <button role="tab" data-stage="help">Help &amp; ideas<small>when you need it</small></button>
   </div>
@@ -149,7 +148,7 @@
         <li><b>Board not in the port list:</b> try another cable (some only charge). Then hold BOOT, tap RESET, let go of BOOT, and try again.</li>
         <li><b>Firmware doesn't show up:</b> wait 2 minutes and click Check again. Still nothing? Tell the AI "my firmware didn't show up" and it will check the build.</li>
         <li><b>Enter doesn't send in the chat:</b> click the ↑ arrow.</li>
-        <li><b>Codespace gone:</b> they're deleted after 30 days unused. Go to First club day, step 2. Your projects are all still there.</li>
+        <li><b>Codespace gone:</b> they're deleted after 30 days unused. Go to First club day, step 4. Your projects are all still there.</li>
         <li><b>The AI says you've run out:</b> the free plan has a monthly limit. Tell a club helper.</li>
       </ul></div></details>
     </div>
@@ -183,7 +182,7 @@
   const aiUrl = () => user() ? "https://codespaces.new/" + user() + "/botbench" : "https://github.com/codespaces";
 
   const STAGES = {
-    home: { next: "first", steps: [
+    first: { next: "every", steps: [
       { title: "Make a GitHub account",
         big: "Sign up at GitHub with your <b>school Google account</b>.",
         why: "GitHub is where your projects are saved.",
@@ -195,10 +194,6 @@
         why: "This is the AI that writes your code.",
         button: { label: "Open Copilot", href: "https://github.com/copilot" },
         how: `<ol><li>Make sure you're signed in to GitHub.</li><li>If it asks, click to start using <b>Copilot Free</b>. That's all.</li></ol>` },
-      { finish: true, title: "You're ready for club",
-        big: "Bring your Chromebook, your board and a USB cable. A club helper will do the next part with you." }
-    ]},
-    first: { next: "every", steps: [
       { title: "Make your own copy",
         big: "Make your own copy of BotBench and call it <code>botbench</code>.",
         why: "Everything you make is saved there.",
@@ -227,7 +222,7 @@
     ]}
   };
 
-  let stage = "home", idx = 0;
+  let stage = "first", idx = 0;
 
   function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
@@ -236,8 +231,8 @@
     store.set("stage", stage); store.set("idx", String(idx));
     document.querySelectorAll(".stages button").forEach(b => {
       b.setAttribute("aria-selected", b.dataset.stage === stage);
-      const order = ["home", "first", "every"];
-      b.classList.toggle("done", order.indexOf(b.dataset.stage) >= 0 && order.indexOf(b.dataset.stage) < order.indexOf(store.get("reached") || "home"));
+      const order = ["first", "every"];
+      b.classList.toggle("done", order.indexOf(b.dataset.stage) >= 0 && order.indexOf(b.dataset.stage) < order.indexOf(store.get("reached") || "first"));
     });
     const wizard = !!STAGES[stage];
     $("wizard").hidden = !wizard; $("every").hidden = stage !== "every"; $("help").hidden = stage !== "help";
@@ -261,7 +256,7 @@
       </div>`;
     $("back").style.visibility = idx === 0 ? "hidden" : "visible";
     const last = idx === steps.length - 1;
-    $("next").textContent = last ? (stage === "home" ? "Got it" : "Go to every club day") : (steps[idx + 1].finish ? "Done" : "Next");
+    $("next").textContent = last ? "Go to every club day" : (steps[idx + 1].finish ? "Done" : "Next");
     if (s.username) {
       $("user").addEventListener("input", (e) => {
         const u = e.target.value.trim().replace(/^@/, "");
@@ -276,9 +271,9 @@
   $("next").addEventListener("click", () => {
     const st = STAGES[stage];
     if (idx < st.steps.length - 1) return show(stage, idx + 1);
-    const order = ["home", "first", "every"];
-    if (order.indexOf(st.next) > order.indexOf(store.get("reached") || "home")) store.set("reached", st.next);
-    show(stage === "home" ? "home" : st.next, stage === "home" ? idx : 0);
+    const order = ["first", "every"];
+    if (order.indexOf(st.next) > order.indexOf(store.get("reached") || "first")) store.set("reached", st.next);
+    show(st.next, 0);
   });
   $("back").addEventListener("click", () => show(stage, Math.max(0, idx - 1)));
   document.querySelectorAll(".stages button").forEach(b => b.addEventListener("click", () => show(b.dataset.stage, 0)));
@@ -287,7 +282,7 @@
   // Start where the student left off. Someone who finished setup lands on "Every club day".
   const saved = store.get("stage");
   if (store.get("reached") === "every" && saved !== "help") show("every", 0);
-  else show(STAGES[saved] || saved === "every" || saved === "help" ? saved : "home", saved && STAGES[saved] ? Math.min(+store.get("idx") || 0, STAGES[saved].steps.length - 1) : 0);
+  else show(STAGES[saved] || saved === "every" || saved === "help" ? saved : "first", saved && STAGES[saved] ? Math.min(+store.get("idx") || 0, STAGES[saved].steps.length - 1) : 0);
 </script>
 </body>
 </html>
