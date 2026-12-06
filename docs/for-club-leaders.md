@@ -95,3 +95,7 @@ Test on one managed student Chromebook. Ask IT to allow anything that fails.
 **Why student asks end with "Build it."** The Assisted reviewer compares each step with what the student asked for. "Make a project that..." without "build" made it flag `tools/bb build` as going beyond the request (2026-12-06). The guide's example asks end with "Build it", and the reviewer instructions say building is always part of a request.
 
 **Other start-up prompts turned off in `devcontainer.json`:** workspace trust (`security.workspace.trust.enabled: false`) and extension suggestions such as the C/C++ pack (`extensions.ignoreRecommendations`, plus `.vscode/extensions.json`).
+
+**Ready-made codespace image.** `.devcontainer/devcontainer.json` uses `ghcr.io/mustangwayrobots/botbench-codespace:latest`, which already has arduino-cli, the ESP32 core and the libraries, so a first codespace opens in about a minute. `.github/workflows/codespace-image.yml` rebuilds it (only in the club repo) when `tools/bb.py` or `.devcontainer/image/` changes. The package must stay **public** (org Packages tab). `setup.sh` still runs and skips anything already installed.
+
+**Updating students' copies.** Copies don't get template changes by themselves. A student asks the AI "Update my BotBench" (`tools/bb update`): it copies the club's tools, lib, site, docs, board, .devcontainer, .github, .vscode, AGENTS.md, CLAUDE.md and README.md, and never touches `projects/` or `archive/`.
