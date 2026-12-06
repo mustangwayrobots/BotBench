@@ -61,11 +61,19 @@ def cli():
 
 def setup():
     ac = cli()
+    # The club's ready-made codespace image already has these installed; skip if nothing changed.
+    import hashlib
+    sig = hashlib.sha1("|".join([CORE, CORE_URL, *LIBRARIES]).encode()).hexdigest()
+    marker = Path.home() / ".arduino15" / "botbench-setup.txt"
+    if marker.exists() and marker.read_text().strip() == sig:
+        print("The ESP32 tools and libraries are already installed.")
+        return
     run([ac, "config", "init", "--overwrite"], check=True)
     run([ac, "config", "add", "board_manager.additional_urls", CORE_URL], check=True)
     run([ac, "core", "update-index"], check=True)
     run([ac, "core", "install", CORE], check=True)
     run([ac, "lib", "install", *LIBRARIES], check=True)
+    marker.write_text(sig + "\n")
     print("\nSetup finished: the ESP32 tools and libraries are installed.")
 
 
