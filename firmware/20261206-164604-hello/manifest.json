@@ -1,0 +1,16 @@
+{
+  "name": "BotBench: hello",
+  "version": "2026-12-06 16:46 UTC",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "firmware.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
