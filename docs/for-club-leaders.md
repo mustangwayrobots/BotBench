@@ -78,7 +78,8 @@ Test on one managed student Chromebook. Ask IT to allow anything that fails.
 
 ## For maintainers
 
-- **Pins:** `board/botbench-s3.yaml` is the source of truth (pin map v12). If the board changes, update it, `lib/BotBench/src/BotBenchPins.h` and the table in `AGENTS.md` together, then copy `AGENTS.md` to `.github/copilot-instructions.md` (the build warns if they differ).
+- **Board:** BotBench S3 v1.0 (the silkscreen shows only the name and version, so other schools can host their own copy of this repo). Works with N8R2, N8R8 and N16R8 DevKitC-1 modules.
+- **Pins:** `board/botbench-s3.yaml` is the source of truth (pin map v13). If the board changes, update it, `lib/BotBench/src/BotBenchPins.h` and the table in `AGENTS.md` together, then copy `AGENTS.md` to `.github/copilot-instructions.md` (the build warns if they differ).
 - **Versions:** the ESP32 core, libraries and board settings are pinned in `tools/bb.py`. Change them once a term, after testing on a real board.
 - **Student guide page:** `site/start/index.html` is the themed, one-step-at-a-time version of the README steps (published at `<owner>.github.io/<repo>/start/`). Keep the two in step when changing the setup. If the template moves (for example to mustangwayrobots), change the `TEMPLATE` line in that file and in `site/index.html`, and the links in the README. The guide only lives on the club's site: a student's copy of it redirects there, and each student's firmware page links to it.
 - **Theme:** `site/assets/mwr.css` copies the Mustang Way Robots portal colors and fonts.

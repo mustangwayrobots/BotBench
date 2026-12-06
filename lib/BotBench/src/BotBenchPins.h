@@ -1,5 +1,7 @@
-// BotBench S3 pin names. Pin map v12 (2026-12-04). Source: board/botbench-s3.yaml
-// Board: ESP32-S3-DevKitC-1 N8R2. Never use IO0, IO19, IO20, IO44.
+// BotBench S3 v1.0 pin names. Pin map v13 (2026-12-06). Source: board/botbench-s3.yaml
+// Board: ESP32-S3-DevKitC-1 (N8R2, N8R8 or N16R8). Never use IO19, IO20, IO35-37, IO44.
+#define BOTBENCH_BOARD "BotBench S3"
+#define BOTBENCH_VERSION "1.0"
 #pragma once
 
 // I2C bus: OLED 0x3C, MPU6050 0x68, VL53L0X 0x29
@@ -26,32 +28,31 @@ constexpr int BB_MOTOR_A = 21;
 constexpr int BB_MOTOR_B = 47;
 
 // WS2812 LED ring, 12 LEDs. Keep brightness <= 60 on USB power.
-constexpr int BB_RING = 15;
+constexpr int BB_RING = 45;
 constexpr int BB_RING_COUNT = 12;
 constexpr int BB_RING_MAX_BRIGHTNESS = 60;
 
 // Passive buzzer (use tone())
-constexpr int BB_BUZZER = 45;
+constexpr int BB_BUZZER = 15;
 
-// Buttons: INPUT_PULLUP, LOW = pressed
-constexpr int BB_BTN1 = 35;
+// Buttons: INPUT_PULLUP, LOW = pressed.
+// Button 1 is also the ESP32's BOOT button: holding it while the board powers up or resets enters upload mode.
+constexpr int BB_BTN1 = 0;
 constexpr int BB_BTN2 = 48;
 constexpr int BB_BUMP = 17;
 
-// Joystick: analog X/Y, switch INPUT_PULLUP
+// Joystick: analog X/Y (its push switch is not connected)
 constexpr int BB_JOY_X = 2;
 constexpr int BB_JOY_Y = 1;
-constexpr int BB_JOY_SW = 4;
 
 // KY-040 knob, switch INPUT_PULLUP
 constexpr int BB_KNOB_CLK = 38;
-constexpr int BB_KNOB_DT = 37;
-constexpr int BB_KNOB_SW = 36;
+constexpr int BB_KNOB_DT = 7;
+constexpr int BB_KNOB_SW = 4;
 
 // Touch pads: calibrate a baseline at start-up, touched = touchRead() > baseline * 1.3
 constexpr int BB_TOUCH1 = 5;
 constexpr int BB_TOUCH2 = 6;
-constexpr int BB_TOUCH3 = 7;
 
 // AM312 motion sensor: HIGH = motion
 constexpr int BB_PIR = 18;

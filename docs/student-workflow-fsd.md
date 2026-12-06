@@ -1,4 +1,4 @@
-> **Copied from the project folder on 2026-12-04 (FSD v0.2).** Since then: the pin map is v12 (see `board/botbench-s3.yaml`, which replaces the v11 pins in section 6.1), the AI for students is GitHub Copilot, and firmware is listed on a per-student firmware page (see `docs/for-club-leaders.md`).
+> **Copied from the project folder on 2026-12-04 (FSD v0.2).** Since then: the pin map is v13 (see `board/botbench-s3.yaml`, which replaces the v11 pins in section 6.1), the AI for students is GitHub Copilot, and firmware is listed on a per-student firmware page (see `docs/for-club-leaders.md`).
 
 # BotBench S3: student AI coding workflow, FSD v0.2
 

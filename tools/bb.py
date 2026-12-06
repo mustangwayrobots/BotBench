@@ -27,7 +27,8 @@ BUILD = ROOT / "build"
 ARCHIVE = ROOT / "archive"
 
 # One place for every version. Change these only after testing on a real board.
-FQBN = "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=8M,PSRAM=enabled,PartitionScheme=default_8MB"
+# PSRAM off and 8 MB flash so one firmware runs on N8R2, N8R8 and N16R8 modules.
+FQBN = "esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=8M,PSRAM=disabled,PartitionScheme=default_8MB"
 CORE = "esp32:esp32@3.3.0"
 CORE_URL = "https://espressif.github.io/arduino-esp32/package_esp32_index.json"
 LIBRARIES = [

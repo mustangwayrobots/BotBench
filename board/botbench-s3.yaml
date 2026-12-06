@@ -1,12 +1,13 @@
-# BotBench S3 board description. THE source of truth for pins.
-# Pin map v12 (2026-12-04, routed PCB v18). If the board changes, change this
+# BotBench S3 v1.0 board description. THE source of truth for pins.
+# Pin map v13 (2026-12-06, layout v19). If the board changes, change this
 # file first, then lib/BotBench/src/BotBenchPins.h and the table in AGENTS.md.
 board: BotBench S3
-mcu: ESP32-S3-DevKitC-1 N8R2 v1.0   # N8R2 only: IO35-37 are used
-fqbn: esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=8M,PSRAM=enabled,PartitionScheme=default_8MB
+version: "1.0"            # printed on the silkscreen as "BotBench S3 v1.0"
+mcu: ESP32-S3-DevKitC-1 v1.0, N8R2, N8R8 or N16R8 (IO35-37 unused)
+fqbn: esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=8M,PSRAM=disabled,PartitionScheme=default_8MB
 usb: native USB only (IO19/IO20). Serial goes over USB (CDC on boot).
-not_connected: [0, 19, 20, 44]
-strapping_outputs: [3, 45, 46]   # stepper C, buzzer, stepper B: outputs only
+not_connected: [19, 20, 35, 36, 37, 44]
+strapping: { 0: "Button 1 / BOOT: holding it at power-up or reset enters upload mode", 3: stepper IN3 (output only), 45: LED ring (output only), 46: stepper IN2 (output only) }
 buses:
   i2c:  { sda: 11, scl: 10, devices: { oled: 0x3C, imu: 0x68, distance: 0x29 } }
   spi_rfid: { ss: 39, sck: 40, mosi: 41, miso: 42, rst: none }
@@ -22,9 +23,9 @@ modules:
   rfid:      { ref: U11, part: RC522, bus: spi_rfid, library: MFRC522, note: "RST tied to 3V3; use no reset pin" }
   load_cell: { ref: U6,  part: HX711, pins: { dt: 13, sck: 14 }, library: HX711, needs_calibration: true }
   pir:       { ref: U10, part: AM312, pin: 18, active: HIGH }
-  led_ring:  { ref: U7,  part: WS2812 x12, pin: 15, library: Adafruit NeoPixel, max_brightness: 60 }
-  buzzer:    { ref: Q2,  pin: 45, type: passive via 2N7000, use: tone() }
-  buttons:   { btn1: 35, btn2: 48, bump: 17, mode: INPUT_PULLUP, pressed: LOW }
-  joystick:  { x: 2, y: 1, sw: 4, sw_mode: INPUT_PULLUP }
-  knob:      { ref: EN1, part: KY-040, clk: 38, dt: 37, sw: 36, sw_mode: INPUT_PULLUP }
-  touch:     { pads: [5, 6, 7], method: "measure untouched baseline at start-up; touched = touchRead() > baseline * 1.3" }
+  led_ring:  { ref: U7,  part: WS2812 x12, pin: 45, library: Adafruit NeoPixel, max_brightness: 60 }
+  buzzer:    { ref: Q2,  pin: 15, type: passive via 2N7000, use: tone() }
+  buttons:   { btn1: 0, btn2: 48, bump: 17, mode: INPUT_PULLUP, pressed: LOW, note: "btn1 is also the DevKit BOOT button" }
+  joystick:  { x: 2, y: 1, sw: none }
+  knob:      { ref: EN1, part: KY-040, clk: 38, dt: 7, sw: 4, sw_mode: INPUT_PULLUP }
+  touch:     { pads: [5, 6], method: "measure untouched baseline at start-up; touched = touchRead() > baseline * 1.3" }
