@@ -96,6 +96,6 @@ Test on one managed student Chromebook. Ask IT to allow anything that fails.
 
 **Other start-up prompts turned off in `devcontainer.json`:** workspace trust (`security.workspace.trust.enabled: false`) and extension suggestions such as the C/C++ pack (`extensions.ignoreRecommendations`, plus `.vscode/extensions.json`).
 
-**Ready-made codespace image.** `.devcontainer/devcontainer.json` uses `ghcr.io/mustangwayrobots/botbench-codespace:latest`, which already has arduino-cli, the ESP32 core and the libraries, so a first codespace opens in about a minute. `.github/workflows/codespace-image.yml` rebuilds it (only in the club repo) when `tools/bb.py` or `.devcontainer/image/` changes. The package must stay **public** (org Packages tab). `setup.sh` still runs and skips anything already installed.
+**Codespace setup.** Each codespace starts from the standard `mcr.microsoft.com/devcontainers/python` image and installs arduino-cli, the ESP32 core and the libraries fresh on first start (`.devcontainer/setup.sh`, about 5 minutes once). A ready-made image was tried in December 2026 and dropped: it saved little time and fresh installs are simpler to keep right.
 
 **Updating students' copies.** Copies don't get template changes by themselves. A student asks the AI "Update my BotBench" (`tools/bb update`): it copies the club's tools, lib, site, docs, board, .devcontainer, .github, .vscode, AGENTS.md, CLAUDE.md and README.md, and never touches `projects/` or `archive/`.

@@ -1,6 +1,6 @@
 {
   "name": "BotBench S3",
-  "image": "ghcr.io/mustangwayrobots/botbench-codespace:latest",
+  "image": "mcr.microsoft.com/devcontainers/python:3.12",
   "onCreateCommand": "bash .devcontainer/setup.sh",
   "customizations": {
     "vscode": {
