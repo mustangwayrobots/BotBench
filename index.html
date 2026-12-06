@@ -8,7 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/mwr.css">
-<script type="module" src="https://unpkg.com/esp-web-tools@10.5.2/dist/web/install-button.js?module"></script>
+<!-- ESP Web Tools 10.5.2, copied here so school web filters that block unpkg.com don't stop flashing (Apache-2.0, see assets/esp-web-tools/LICENSE) -->
+<script type="module" src="assets/esp-web-tools/install-button.js"></script>
 </head>
 <body>
   <nav class="topbar">
@@ -30,6 +31,7 @@
     <b>This browser can't talk to the board.</b> Open this page in <b>Chrome</b> or <b>Edge</b> (a Chromebook is fine). Safari and Firefox don't work.
   </div>
   <div class="notice warn" id="loaderror" hidden></div>
+  <div class="notice ok" id="arrived" hidden></div>
 
   <main class="card" id="who" hidden>
     <div class="card-pad">
@@ -48,8 +50,8 @@
     <div class="card-pad">
       <div class="kicker">Nothing here yet</div>
       <h2 class="title">No firmware yet</h2>
-      <p class="muted">Ask the AI to make something for your board. When it says it's done, it shows up here about 2 minutes later.</p>
-      <div class="btn-row"><button class="btn btn-primary" onclick="load()">Check again</button>
+      <p class="muted">Ask the AI to make something for your board. When it says it's done, it shows up here about 2 minutes later. <b>This page keeps checking by itself</b>, so you can leave it open.</p>
+      <div class="btn-row"><button class="btn btn-primary" onclick="load(false)">Check again</button>
         <a class="btn btn-ghost" id="guidebtn" href="start/">Open the guide</a></div>
     </div>
   </main>
@@ -115,7 +117,7 @@
             <li>Let go of BOOT, then click <b>Put it on my board</b> again.</li>
             <li>When it finishes, press <b>RESET</b> once so the new firmware starts.</li>
           </ol>
-          <p>Still stuck? Try another USB cable, or ask a club helper. New builds take about 2 minutes to appear: <a href="#" onclick="load();return false">refresh the list</a>.</p>
+          <p>Still stuck? Try another USB cable, or ask a club helper. New builds take about 2 minutes to appear: <a href="#" onclick="load(false);return false">refresh the list</a>.</p>
         </div>
       </details>
     </div>
@@ -226,31 +228,52 @@
     $("installer").setAttribute("manifest", BASE + i.manifest);
   }
 
-  async function load() {
-    $("loaderror").hidden = true;
+  // Fetch the firmware list. A normal load asks GitHub for the newest commit first (fresh, but
+  // GitHub allows about 60 of those an hour per school network). Background checks use the
+  // branch name, which costs nothing but can be up to 5 minutes behind.
+  async function fetchList(background) {
+    if (!BASE) return fetch("firmware/list.json", { cache: "no-store" });
+    if (!background) await freshBase();
+    const base = background ? "https://raw.githubusercontent.com/" + owner + "/" + repo + "/gh-pages/" : BASE;
+    return fetch(base + "firmware/list.json" + (background ? "?t=" + Date.now() : ""), { cache: "no-store" });
+  }
+
+  let known = null;        // build ids seen so far, to spot a new one
+  let lastCheck = 0;
+
+  async function load(background) {
     if (location.hostname === CLUB_HOST && !BASE) {   // club site, but we don't know who yet
       $("who").hidden = false; $("empty").hidden = true; $("picker").hidden = true;
       return;
     }
+    lastCheck = Date.now();
+    let list;
     try {
-      if (BASE) await freshBase();
-      const r = await fetch(BASE + "firmware/list.json", { cache: "no-store" });
+      const r = await fetchList(background);
       if (BASE && r.status === 404) {
-        items = [];
-        $("loaderror").innerHTML = "No firmware found for <b></b> yet. Check the username is right, and that your first build has finished (about 2 minutes after you make your copy).";
+        if (background) return;
+        items = []; known = known || new Set();
+        $("loaderror").innerHTML = "No firmware found for <b></b> yet. Check the username is right, and that your first build has finished (about 2 minutes after you make your copy). This page keeps checking.";
         $("loaderror").querySelector("b").textContent = owner;
         $("loaderror").hidden = false;
         $("empty").hidden = true; $("picker").hidden = true;
         return;
       }
       if (!r.ok) throw new Error("HTTP " + r.status);
-      items = await r.json();
+      list = await r.json();
     } catch (e) {
-      items = [];
+      if (background) return;          // try again on the next check
+      list = [];
       $("loaderror").textContent = "Couldn't load your firmware list (" + e.message + "). Try again in a minute.";
       $("loaderror").hidden = false;
     }
-    items.sort((a, b) => (a.built < b.built ? 1 : -1));
+    if (!background) $("loaderror").hidden = true;
+    list.sort((a, b) => (a.built < b.built ? 1 : -1));
+    const fresh = known ? list.filter((i) => !known.has(i.id)) : [];
+    if (background && !fresh.length) return;          // nothing new: leave the page alone
+    items = list;
+    known = new Set(items.map((i) => i.id));
+
     $("empty").hidden = items.length > 0;
     $("picker").hidden = items.length === 0;
     if (!items.length) return;
@@ -260,13 +283,30 @@
     $("s-count").textContent = items.length;
     $("s-projects").textContent = projects.length;
 
-    const keep = $("project").value || "*";
+    const keep = fresh.length ? "*" : ($("project").value || "*");
     $("project").innerHTML = "";
     const all = document.createElement("option"); all.value = "*"; all.textContent = "All projects"; $("project").appendChild(all);
     for (const p of projects) { const o = document.createElement("option"); o.value = p; o.textContent = p; $("project").appendChild(o); }
     $("project").value = projects.includes(keep) ? keep : "*";
     fillFirmware();
+
+    // Say so when a new build arrives while the page is open, and pick it.
+    if (fresh.length) {
+      const n = fresh[0];
+      $("fw").value = n.id; showSelected();
+      $("arrived").innerHTML = "<b>New firmware just arrived:</b> <span></span>. It's picked for you below. Plug in your board and click <b>Put it on my board</b>.";
+      $("arrived").querySelector("span").textContent = n.project + " · " + n.message;
+      $("arrived").hidden = false;
+      $("arrived").scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   }
+
+  // Keep checking while the page is open, so a new build shows up without clicking anything.
+  setInterval(() => {
+    if (document.hidden || !owner && location.hostname === CLUB_HOST) return;
+    if (Date.now() - lastCheck >= 25000) load(true);
+  }, 5000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastCheck > 25000) load(true); });
 
   $("project").addEventListener("change", fillFirmware);
   $("fw").addEventListener("change", showSelected);
