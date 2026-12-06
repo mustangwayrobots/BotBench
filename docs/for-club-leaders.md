@@ -46,15 +46,13 @@ Sources: [GitHub Copilot plans](https://docs.github.com/en/copilot/get-started/p
 
 Give students one link to start from: **github.com/mustangwayrobots/BotBench** (write it on the board or the kit card). The page they land on is the step-by-step guide.
 
-To save club time, ask students to do Steps 1 and 2 (GitHub account and Copilot) at home first. They only need an email address, and it avoids a room full of sign-up emails at once.
+All of it happens at club, with a helper. The guide at **mustangwayrobots.github.io/BotBench/start** walks through it one step at a time.
 
-1. GitHub account made, username and password written down.
-2. Copilot turned on at github.com/copilot.
-3. Copy made with **Make my copy** (named `botbench`, public).
-4. Actions tab: the first "Build firmware" run is green.
-5. Settings → Pages → Branch **gh-pages** → Save, then the firmware page opens.
-6. Codespace created, chat answers.
-7. Board plugged in, `hello` firmware installed from the firmware page: screen says BotBench, ring shows a rainbow.
+1. GitHub account made (Continue with Google, school account), username noted.
+2. Copilot Free turned on at github.com/copilot.
+3. Copy made with **Make my copy** (named `botbench`, public). The first "Build firmware" run in its Actions tab goes green after about 3 minutes.
+4. Codespace created (click **Trust Folder & Continue** if asked), chat answers, mode **Interactive**.
+5. First ask built, board plugged in, firmware installed from `mustangwayrobots.github.io/BotBench/?u=<username>`.
 
 ## School IT checklist (before the first session)
 
@@ -62,7 +60,7 @@ Test on one managed student Chromebook. Ask IT to allow anything that fails.
 
 1. **Web Serial is allowed.** Open a firmware page, click *Put it on my board*. If no port list appears, IT must allow serial for `https://mustangwayrobots.github.io` (or `https://*.github.io`) (Chrome policies `DefaultSerialGuardSetting` / `SerialAskForUrls`).
 2. **The board shows up** in the port list (some managed Chromebooks restrict USB devices).
-3. **Sites load:** github.com, *.github.io, *.githubusercontent.com, *.github.dev, *.app.github.dev, and Copilot.
+3. **Sites load:** github.com, api.github.com, *.github.io, *.githubusercontent.com, *.github.dev, *.app.github.dev, unpkg.com (the installer script), and Copilot.
 4. **Sign-up works:** students can create GitHub accounts from a school email.
 5. **A Codespace opens** and Copilot Chat answers in it.
 
@@ -72,7 +70,7 @@ Test on one managed student Chromebook. Ask IT to allow anything that fails.
 |---|---|
 | Board not in the port list | Different cable (some only charge). Then BOOT + RESET (hold BOOT, tap RESET, let go of BOOT). |
 | Install stops part way | BOOT + RESET, then install again. Press RESET after it finishes. |
-| Firmware page says 404 | Pages not turned on (step 5), or the first build hasn't finished. Check the Actions tab. |
+| Firmware page says "No firmware found" | Username typo (click *Change username*), the copy isn't called `botbench`, or the first build hasn't finished (Actions tab). |
 | Nothing new on the firmware page | Actions tab: a red ❌ means the build failed. Copy the error into the AI chat. |
 | The AI changed the wrong project | Tell it: "Put projects/<name> back the way it was before." |
 | AI says it ran out of requests | Monthly Copilot limit reached. See *Accounts and AI plan*. |
