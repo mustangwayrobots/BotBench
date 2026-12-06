@@ -1,0 +1,4 @@
+{
+  "recommendations": [],
+  "unwantedRecommendations": ["ms-vscode.cpptools-extension-pack", "ms-vscode.cpptools", "ms-python.python", "ms-vscode.cmake-tools"]
+}

@@ -6,8 +6,8 @@
   bb build <name> ["<what>"]  compile a project; if it works, it goes to the firmware page by itself
                         (in a codespace the autosave helper sends it; the page updates in about 2 minutes)
   bb list               list the projects
-  bb publish "<what>"   publish again without building (normally not needed)
-  bb restore <name> <version code>  bring back an older version of a project, build and publish it
+  bb publish "<what>"   send the work to GitHub again (normally not needed: the codespace does it)
+  bb restore <name> <version code>  bring back an older version of a project and build it
   bb rename <old> <new> rename a project (its old firmware keeps the old name on the firmware page)
   bb archive <name>     move a project to archive/ (kept, but no longer built)
   bb unarchive <name>   bring an archived project back to projects/

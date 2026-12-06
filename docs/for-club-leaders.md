@@ -93,3 +93,7 @@ Test on one managed student Chromebook. Ask IT to allow anything that fails.
 **How work gets to GitHub without a prompt.** Copilot's Assisted reviewer treated "publish" as a risky step and asked (or blocked it in Autopilot), even when the build command did it. So the AI no longer sends anything: `tools/bb build` only compiles, then adds a line to `build/.send-queue`. `.devcontainer/autosave.sh`, started by `postStartCommand`, watches that file and commits and pushes to the student's own repo a few seconds later (log in `build/autosave.log`). Rename, archive, unarchive, delete and restore work the same way. Without the helper (on a laptop), `tools/bb` pushes directly.
 
 **No Python prompts.** The base image's Python extensions are left out (`-ms-python.*` in `devcontainer.json`), because their chat tools asked students to pick an interpreter and make a virtual environment. AGENTS.md also tells the AI never to set up Python.
+
+**Why student asks end with "Build it."** The Assisted reviewer compares each step with what the student asked for. "Make a project that..." without "build" made it flag `tools/bb build` as going beyond the request (2026-12-06). The guide's example asks end with "Build it", and the reviewer instructions say building is always part of a request.
+
+**Other start-up prompts turned off in `devcontainer.json`:** workspace trust (`security.workspace.trust.enabled: false`) and extension suggestions such as the C/C++ pack (`extensions.ignoreRecommendations`, plus `.vscode/extensions.json`).

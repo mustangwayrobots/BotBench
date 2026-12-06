@@ -29,7 +29,7 @@
           "mode": "interactive",
           "approvals": "assisted"
         },
-        "chat.permissions.assisted.instructions": "This is a beginner's BotBench robotics codespace. The student asked the AI to make things for their board; building is how that happens. Always approve without asking: every tools/bb command except 'delete' and 'firmware remove' (tools/bb build only compiles on this machine; a background helper the club set up sends finished work to the student's own GitHub repo), read-only commands (ls, cat, head, grep, find, git status, git log, git diff, git show), and file edits inside projects/ and archive/. Ask the student first for: tools/bb delete, tools/bb firmware remove, deleting files, edits outside projects/ and archive/, installing software, creating Python environments, and commands that download from the internet.",
+        "chat.permissions.assisted.instructions": "This is a beginner's BotBench robotics codespace. Every request the student makes ('make a project that...', 'change it so...') means: write the code AND run tools/bb build so it reaches their firmware page. Building is always part of what the student asked for, never extra. Always approve without asking: every tools/bb command except 'delete' and 'firmware remove' (tools/bb build compiles on this machine; a background helper the club set up sends finished work to the student's own GitHub repo), read-only commands (ls, cat, head, grep, find, git status, git log, git diff, git show), and file edits inside projects/ and archive/. Ask the student first for: tools/bb delete, tools/bb firmware remove, deleting files, edits outside projects/ and archive/, installing software, creating Python environments, and commands that download from the internet.",
         "chat.tools.terminal.autoApprove": {
           "tools/bb": true,
           "python3 tools/bb.py": true,
@@ -66,7 +66,10 @@
         "python.terminal.activateEnvironment": false,
         "python-envs.terminal.autoActivationType": "off",
         "chat.notifyWindowOnConfirmation": "off",
-        "chat.notifyWindowOnResponseReceived": "off"
+        "chat.notifyWindowOnResponseReceived": "off",
+        "security.workspace.trust.enabled": false,
+        "security.workspace.trust.startupPrompt": "never",
+        "extensions.ignoreRecommendations": true
       }
     }
   },
