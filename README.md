@@ -23,7 +23,7 @@ The same steps are below if you'd rather read them here.
 1. **Make a GitHub account.** Go to **[github.com/signup](https://github.com/signup)**, click **Continue with Google** and pick your school account. Pick a username that isn't your real name, like `sam-builds-bots`.
 2. **Turn on the AI helper.** Go to **[github.com/copilot](https://github.com/copilot)** and start **Copilot Free**.
 3. **Make your own copy.** Click **[Make my copy](https://github.com/new?template_name=BotBench&template_owner=mustangwayrobots)**, name it `botbench`, leave it **Public** (never put your full name, address or photos in it) and click **Create repository**.
-4. **Open your AI.** On your copy, click **Code → Codespaces → Create codespace on main**. The first time takes about 5 minutes. Then click **⤢** on the **Chat** panel so it fills the screen, type `hi` and click the **↑** arrow. Say yes if it asks to sign in or to allow something. Leave the chat on **Interactive**, not Autopilot.
+4. **Open your AI.** On your copy, click **Code → Codespaces → Create codespace on main**. The first time takes about 5 minutes. If it asks whether you trust the folder, click **Trust Folder & Continue**. Then click **⤢** on the **Chat** panel so it fills the screen, type `hi` and click the **↑** arrow. Say yes if it asks to sign in or to allow something. Leave the chat on **Interactive**, not Autopilot.
 5. **Your first project.** Send this to the chat. Change **Sam** to the name you want on the board's screen (any name, not your GitHub username) and **green** to the color you want the LED ring to glow:
    > Make a project called **hello-me** that shows my name, **Sam**, on the screen and lights the LED ring **green**. Build it so I can put it on my board.
 
