@@ -41,6 +41,10 @@ The same steps are below if you'd rather read them here.
 
 When you finish, close the tab. Your work is saved.
 
+**Make the AI last all month:** ask for one thing at a time, and say exactly what you want. The free plan has a monthly limit.
+
+**Copy from last year?** Ask the AI: *"Update my BotBench."* It gets the club's newest tools and leaves your projects alone.
+
 **Closed the chat by mistake?** Press **Ctrl + Alt + I**, or click the small Copilot icon at the top of the screen next to the search box.
 
 ## Coming back days later

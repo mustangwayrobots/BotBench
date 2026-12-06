@@ -15,6 +15,8 @@
   bb firmware                       list the firmware on the firmware page
   bb firmware remove <id|project>   take firmware off the firmware page (one build, or every build of a project)
   bb history <name>     list the saved versions of a project (version code, date, what changed)
+  bb update             get the newest BotBench tools, guide and AI instructions from the club
+                        (never touches projects/ or archive/)
 """
 import os, re, subprocess, sys, shutil
 from pathlib import Path
@@ -38,6 +40,10 @@ LIBRARIES = [
     "Adafruit MPU6050@2.2.6",
     "VL53L0X@1.3.1",
 ]
+TEMPLATE_URL = "https://github.com/mustangwayrobots/BotBench"
+# Everything that comes from the club template. Students' projects/ and archive/ are never touched.
+TEMPLATE_PATHS = ["tools", "lib", "board", "site", "docs", ".devcontainer", ".github", ".vscode",
+                  "AGENTS.md", "CLAUDE.md", "README.md", ".gitignore"]
 NAME_RE = re.compile(r"^[a-z][a-z0-9-]{0,39}$")
 
 
@@ -205,6 +211,24 @@ def restore(name, code):
     build(name, f"{name}: back to version {code}")
 
 
+def update():
+    os.chdir(ROOT)
+    if git("fetch", "-q", "--depth=1", TEMPLATE_URL, "main").returncode != 0:
+        sys.exit("Couldn't reach the club's BotBench on GitHub. Try again in a minute.")
+    have = [p for p in TEMPLATE_PATHS
+            if git("cat-file", "-e", f"FETCH_HEAD:{p}", capture_output=True).returncode == 0]
+    git("checkout", "FETCH_HEAD", "--", *have, check=True)
+    changed = git("status", "--porcelain", "--", *have, capture_output=True, text=True).stdout.strip()
+    if not changed:
+        print("Already up to date.")
+        return
+    print("Updated the BotBench tools, guide and AI instructions. Your projects weren't touched.")
+    if ".devcontainer" in changed:
+        print("Some codespace settings changed too: they start working after Rebuild Container,"
+              " or in a new codespace.")
+    queue("Update BotBench from the club")
+
+
 def history(name):
     git("log", "--date=format:%a %b %d %H:%M", "--format=%h  %ad  %s", "--", f"projects/{name}", f"archive/{name}")
 
@@ -262,6 +286,7 @@ def main(argv):
     elif cmd == "delete" and len(args) == 1: delete(args[0])
     elif cmd == "history" and len(args) == 1: history(args[0])
     elif cmd == "firmware": firmware(args)
+    elif cmd == "update": update()
     else: print(__doc__); sys.exit(1)
 
 
