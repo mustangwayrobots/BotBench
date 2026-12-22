@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="../assets/mwr.css">
 <style>
   /* Stage tabs: First club day / Every club day / Help */
-  .stages { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin-bottom: 1.25rem; }
+  .stages { width: 100%; max-width: 720px; display: grid; grid-template-columns: repeat(4, 1fr); gap: .4rem; margin-bottom: 1.25rem; }
   .stages button { cursor: pointer; padding: .7rem .4rem; border-radius: 12px; border: 1px solid var(--border-2); background: rgba(255,255,255,.02); color: var(--muted); font: 600 .85rem 'Inter', sans-serif; line-height: 1.25; }
   .stages button small { display: block; font: 500 .68rem 'JetBrains Mono', monospace; color: var(--dim); letter-spacing: .5px; margin-top: .15rem; }
   .stages button[aria-selected="true"] { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.1); }
@@ -54,12 +54,27 @@
   .loop .btn { margin-top: auto; }
   .loop p { margin-bottom: .8rem; }
 
+  /* Example circuits: pick a part, see its drawing */
+  .picker h3 { font: 600 .72rem 'JetBrains Mono', monospace; color: var(--dim); text-transform: uppercase; letter-spacing: 1px; margin: .9rem 0 .4rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .chips button { cursor: pointer; padding: .5rem .8rem; border-radius: 999px; border: 1px solid var(--border-2); background: rgba(255,255,255,.02); color: var(--muted); font: 600 .85rem 'Inter', sans-serif; }
+  .chips button:hover { border-color: var(--accent); color: var(--text); }
+  .chips button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.14); }
+  #circuit { scroll-margin-top: 16px; }
+  #circuit h2 { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; letter-spacing: 1px; margin-bottom: .2rem; }
+  .drawing { background: #08111f; border: 1px solid var(--border-2); border-radius: 12px; padding: 1rem; margin: 1rem 0; }
+  .drawing svg { display: block; width: 100%; max-width: 540px; height: auto; margin: 0 auto; }
+  .facts { display: grid; gap: .8rem; color: var(--muted); font-size: .95rem; }
+  .facts b.k { display: block; color: var(--accent); font: 600 .74rem 'JetBrains Mono', monospace; text-transform: uppercase; letter-spacing: 1px; margin-bottom: .1rem; }
+  .facts .care b.k { color: var(--warn); }
+
   .helpcard details.help { padding: 1.1rem 0; border-bottom: 1px solid var(--border); }
   .helpcard details.help:last-child { border-bottom: none; }
   .ideas { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 1rem; font-size: .92rem; }
   .ideas dt { font-family: 'JetBrains Mono', monospace; font-size: .74rem; color: var(--accent); text-transform: uppercase; letter-spacing: 1px; padding-top: .2rem; }
   @media (max-width: 560px) {
-    .stages { grid-template-columns: 1fr; }
+    .stages { grid-template-columns: 1fr 1fr; }
+    .drawing { padding: .5rem .2rem; }
     .loop { grid-template-columns: 1fr; }
     .hello { grid-template-columns: 1fr; }
     .ideas { grid-template-columns: 1fr; gap: .1rem; }
@@ -84,6 +99,7 @@
   <div class="stages" role="tablist">
     <button role="tab" data-stage="first">First club day<small>5 steps</small></button>
     <button role="tab" data-stage="every">Every club day<small>ask · flash · test</small></button>
+    <button role="tab" data-stage="circuits">Example circuits<small>wire your own</small></button>
     <button role="tab" data-stage="help">Help &amp; ideas<small>when you need it</small></button>
   </div>
 
@@ -127,6 +143,27 @@
     </div>
   </section>
 
+  <div id="circuits" style="width:100%;max-width:720px" hidden>
+    <section class="card"><div class="card-pad">
+      <div class="kicker">Example circuits</div>
+      <h2 class="title">Build your own robot</h2>
+      <p class="muted">Your BotBench has these parts wired up already. Here's how to wire each one to your own ESP32-S3. Pick a part:</p>
+      <div class="picker" id="picker"></div>
+      <details class="how"><summary>Read this before you wire anything</summary>
+        <ul>
+          <li><b>Unplug everything first.</b> Check each wire against the drawing, then plug in. Ask a club helper to look the first time.</li>
+          <li><b>Go by the names printed on the module,</b> not where the pins are in the drawing. The order changes from maker to maker.</li>
+          <li><b>A dot means the wires are joined.</b> Wires that cross without a dot don't touch.</li>
+          <li><b>Never mix up 3V3 and 5 V.</b> 5 V on an ESP32 pin can break it.</li>
+          <li><b>The 5 V supply</b> is for motors and lights. Use one rated for 2 A or more. Join its GND to the ESP32's GND, but don't join its +5 V to the ESP32.</li>
+          <li><b>Want to use a battery?</b> Ask a club helper first. A LiPo battery wired wrong can catch fire.</li>
+          <li><b>These are the same pins as your BotBench,</b> so your projects work without changes. If you use other pins, tell your AI. Stay away from 0, 3, 19, 20, 26 to 37 and 43 to 46 unless a drawing here uses them.</li>
+        </ul>
+      </details>
+    </div></section>
+    <section class="card" id="circuit"><div class="card-pad" id="circuitbox" aria-live="polite"></div></section>
+  </div>
+
   <section class="card helpcard" id="help" hidden>
     <div class="card-pad">
       <details class="help"><summary>Coming back to a project</summary><div class="body">
@@ -146,7 +183,7 @@
           <dt>Move</dt><dd>"Turn the stepper half a turn every time I press the bump switch."</dd>
           <dt>Sense</dt><dd>"Show the distance in centimetres on the screen and beep faster as my hand gets closer."</dd>
           <dt>Combine</dt><dd>"Make a door lock: when I tap the right RFID card the servo opens and the ring goes green."</dd>
-          <dt>Your robot</dt><dd>"I found this robot online [link]. Which of my BotBench parts does it need, and how would I wire them to my own ESP32?"</dd>
+          <dt>Your robot</dt><dd>"I found this robot online [link]. Which of my BotBench parts does it need, and how would I wire them to my own ESP32?" Then look at <a href="#" data-goto="circuits">Example circuits</a>.</dd>
         </dl>
       </div></details>
       <details class="help"><summary>Stuck? Common problems</summary><div class="body"><ul style="padding-left:1.2rem;display:grid;gap:.4rem">
@@ -166,6 +203,7 @@
     <div><a href="https://mustangwayrobots.github.io/">Main portal</a> · <a id="footsrc" href="https://github.com/mustangwayrobots/BotBench">Source code</a></div>
   </footer>
 
+<script src="../assets/circuits.js"></script>
 <script>
   // The template students copy. Change this one line if the template repo moves.
   const TEMPLATE = { owner: "mustangwayrobots", repo: "BotBench" };
@@ -237,6 +275,28 @@
 
   function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
+  // Example circuits: the drawings and words are in assets/circuits.js.
+  $("picker").innerHTML = BB_CIRCUITS.map(c => c.group ? `</div><h3>${c.group}</h3><div class="chips">` : `<button type="button" data-circuit="${c.id}">${c.name}</button>`).join("").replace("</div>", "") + "</div>";
+  function showCircuit(id) {
+    const parts = BB_CIRCUITS.filter(c => c.id), c = parts.find(x => x.id === id) || parts[0];
+    store.set("circuit", c.id);
+    history.replaceState(null, "", "#circuit-" + c.id);
+    document.querySelectorAll("[data-circuit]").forEach(b => b.setAttribute("aria-pressed", b.dataset.circuit === c.id));
+    const msg = "I wired my own ESP32-S3 with " + c.ask + ". Make a small project that tests it. Build it.";
+    $("circuitbox").innerHTML = `<h2>${c.name}</h2><p class="small">You need: an ESP32-S3 board, ${c.need}.</p>
+      <div class="drawing">${bbDrawCircuit(c)}</div>
+      <p class="small" style="margin-bottom:1rem"><b>Unplug everything before you wire.</b> Go by the names printed on your module, because the pins may be in a different order.</p>
+      <div class="facts"><p><b class="k">How it works</b>${c.how}</p><p class="care"><b class="k">Watch out</b>${c.care}</p></div>
+      <label class="field">Then tell your AI</label>
+      <div class="copybox"><p class="ask">${esc(msg)}</p><button class="btn btn-ghost" id="copycircuit">Copy</button></div>`;
+    $("copycircuit").addEventListener("click", () => {
+      navigator.clipboard && navigator.clipboard.writeText(msg).then(() => { $("copycircuit").textContent = "Copied"; });
+    });
+  }
+  document.querySelectorAll("[data-circuit]").forEach(b => b.addEventListener("click", () => {
+    showCircuit(b.dataset.circuit); $("circuit").scrollIntoView();
+  }));
+
   function show(newStage, newIdx) {
     stage = newStage; idx = newIdx || 0;
     store.set("stage", stage); store.set("idx", String(idx));
@@ -246,7 +306,9 @@
       b.classList.toggle("done", order.indexOf(b.dataset.stage) >= 0 && order.indexOf(b.dataset.stage) < order.indexOf(store.get("reached") || "first"));
     });
     const wizard = !!STAGES[stage];
-    $("wizard").hidden = !wizard; $("every").hidden = stage !== "every"; $("help").hidden = stage !== "help";
+    $("wizard").hidden = !wizard; $("every").hidden = stage !== "every"; $("help").hidden = stage !== "help"; $("circuits").hidden = stage !== "circuits";
+    if (stage === "circuits") showCircuit(store.get("circuit"));
+    else if (location.hash.startsWith("#circuit-")) history.replaceState(null, "", location.pathname + location.search);
     document.querySelectorAll(".fwlink").forEach(a => a.href = fwUrl());
     if (!wizard) return;
 
@@ -307,9 +369,13 @@
   document.querySelectorAll("[data-goto]").forEach(a => a.addEventListener("click", (e) => { e.preventDefault(); show(a.dataset.goto, 0); }));
 
   // Start where the student left off. Someone who finished setup lands on "Every club day".
+  // A link ending in #circuit-servo opens that drawing.
   const saved = store.get("stage");
-  if (store.get("reached") === "every" && saved !== "help") show("every", 0);
-  else show(STAGES[saved] || saved === "every" || saved === "help" ? saved : "first", saved && STAGES[saved] ? Math.min(+store.get("idx") || 0, STAGES[saved].steps.length - 1) : 0);
+  const linked = () => { const m = /^#circuit-([a-z0-9]+)$/.exec(location.hash); if (m) { store.set("circuit", m[1]); show("circuits", 0); } return !!m; };
+  addEventListener("hashchange", linked);
+  if (linked()) { /* opened from a link */ }
+  else if (store.get("reached") === "every" && saved !== "help" && saved !== "circuits") show("every", 0);
+  else show(STAGES[saved] || saved === "every" || saved === "help" || saved === "circuits" ? saved : "first", saved && STAGES[saved] ? Math.min(+store.get("idx") || 0, STAGES[saved].steps.length - 1) : 0);
 </script>
 </body>
 </html>

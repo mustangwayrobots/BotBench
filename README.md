@@ -68,6 +68,10 @@ Just ask the AI. It checks with you before deleting anything.
 
 Every firmware you've ever published stays on your firmware page, newest at the top. To show your work, open the page, pick a project from the **Project** list (or scroll the firmware list), and put it on the board.
 
+## Build your own robot
+
+The guide has an **[example circuit](https://mustangwayrobots.github.io/BotBench/start/#circuit-servo)** for every part on the BotBench. Each one shows how to wire that part to your own ESP32-S3.
+
 ## Ideas to try
 
 | Level | Try asking for |

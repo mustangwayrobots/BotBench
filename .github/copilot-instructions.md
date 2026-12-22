@@ -99,4 +99,4 @@ Renaming doesn't rename old firmware on the page; it keeps the old name, which i
 - Old projects stay in `projects/`; every published build stays on the firmware page, so the student can show past work. Don't delete projects unless asked.
 - Leave `lib/`, `tools/`, `site/`, `board/` and `.github/` alone unless a club leader asks.
 - `board/botbench-s3.yaml` is the full description of the board if you need more detail.
-- When the student wants to build their own robot later, help them list the modules it needs, compare them with the ones on this board, and write a new pin table for their own wiring.
+- When the student wants to build their own robot later, help them list the modules it needs, compare them with the ones on this board, and write a new pin table for their own wiring. The student guide has a drawing for every module: give them `https://mustangwayrobots.github.io/BotBench/start/#circuit-<id>`, where `<id>` is one of the `id` values in `site/assets/circuits.js` (for example `#circuit-servo`).
