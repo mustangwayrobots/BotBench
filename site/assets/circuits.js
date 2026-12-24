@@ -93,6 +93,27 @@
     return svg(292, label, s);
   }
 
+  // Two motors under a driver whose box ends at y.
+  const twoMotors = (y) => ({ h: 82, s: [["OUT1", 281], ["OUT2", 318], ["OUT3", 355], ["OUT4", 392]].map(([n, x]) => T(x, y - 7, n, { a: "middle", s: 12 }) + W([[x, y], [x, y + 38]])).join("") +
+    motor(299.5, y + 50, "L") + motor(373.5, y + 50, "R") });
+
+  // A small robot: distance sensor and two motors, with a battery box for the motors.
+  function rover(label) {
+    const y = (i) => TOP + HEAD + i * ROW, sensorH = HEAD + 3 * ROW + 18, top = TOP + sensorH + 16, d = (i) => top + HEAD + i * ROW;
+    const espH = d(5) + 18 - TOP, bat = TOP + espH + 12, minus = bat + HEAD, plus = minus + ROW, end = plus + 32, m = twoMotors(end);
+    let s = box(ESP.x, TOP, ESP.w, espH, "ESP32-S3") + box(MOD.x, TOP, MOD.w, sensorH, "Distance") + box(MOD.x, top, MOD.w, end - top, "DRV8833") + box(ESP.x, bat, ESP.w, HEAD + ROW + 18, "4 AA box");
+    s += T(68, d(0) + 2, "USB cable to", { a: "middle", s: 12, c: C.dim }) + T(68, d(0) + 18, "power bank", { a: "middle", s: 12, c: C.dim });
+    [["3V3", "VIN", "EEP (on)"], ["GND", "GND", "GND"], ["11", "SDA"], ["10", "SCL"]].forEach(([e, a, b], i) => {
+      const c = colorOf(e), x = 214 - i * 34;
+      s += espPin(y(i), e) + T(MOD.x + 8, y(i) + 4.5, a, { c }) + W([[R, y(i)], [MOD.x, y(i)]], c);
+      if (b) s += T(MOD.x + 8, d(i) + 4.5, b, { c }) + W([[x, y(i)], [x, d(i)], [MOD.x, d(i)]], c) + dot(x, y(i), c);
+    });
+    [["21", "IN1"], ["47", "IN2"], ["13", "IN3"], ["14", "IN4"]].forEach(([e, n], i) => { s += espPin(d(i + 2), e) + T(MOD.x + 8, d(i + 2) + 4.5, n, { c: C.sig }) + W([[R, d(i + 2)], [MOD.x, d(i + 2)]], C.sig); });
+    s += T(R - 8, minus + 4.5, "&#8722; black", { a: "end", c: C.gnd }) + T(R - 8, plus + 4.5, "+ red", { a: "end", c: C.v5 }) + T(MOD.x + 8, plus + 4.5, "VCC", { c: C.v5 });
+    s += W([[R, minus], [180, minus], [180, d(1)]], C.gnd) + dot(180, d(1), C.gnd) + W([[R, plus], [MOD.x, plus]], C.v5);
+    return svg(end + m.h, label, s + m.s);
+  }
+
   const I2C = (v) => [["3V3", v], ["GND", "GND"], ["11", "SDA"], ["10", "SCL"]];
   const SHARE = "It can share its SDA and SCL wires with other modules. See <b>Several on 2 wires</b>.";
   const BIG = "Motors need more power than the ESP32 can give, so they get their own 5 V supply. The two <b>GND</b>s must be joined.";
@@ -127,6 +148,11 @@
       how: "The driver is the muscle. Your two pins tell it forward, backward or stop, and it sends the big current to the motor. " + BIG,
       care: "Never connect a motor straight to a GPIO pin. EEP wakes the driver up, and some modules call it SLP or nSLEEP.",
       ask: "a TT gear motor on a DRV8833 driver, IN1 on GPIO 21 and IN2 on GPIO 47" },
+    { id: "twomotors", name: "Two motors", need: "two TT gear motors, DRV8833 driver, 5 V supply",
+      draw: (l) => modular(l, { module: "DRV8833", pins: [["21", "IN1"], ["47", "IN2"], ["13", "IN3"], ["14", "IN4"], ["3V3", "EEP (on)"], ["GND", "GND"]], power: "VCC", extra: twoMotors }),
+      how: "One driver can run two motors, and that's all a two-wheel robot needs. Both forward drives straight, and one forward with one back spins on the spot. " + BIG,
+      care: "The second motor uses GPIO 13 and 14, the load cell's pins on your BotBench. If one wheel turns the wrong way, swap that motor's two wires.",
+      ask: "two TT gear motors on one DRV8833 driver, the left motor's IN1 on GPIO 21 and IN2 on GPIO 47, the right motor's IN3 on GPIO 13 and IN4 on GPIO 14" },
     { id: "stepper", name: "Stepper", need: "28BYJ-48 stepper motor, ULN2003 driver, 5 V supply",
       draw: (l) => modular(l, { module: "ULN2003", pins: [["9", "IN1"], ["46", "IN2"], ["3", "IN3"], ["8", "IN4"], ["GND", "&#8722; (GND)"]], power: "+ (5 V)",
         extra: (y) => ({ h: 72, s: W([[326, y], [326, y + 24]]) + W([[331, y], [331, y + 24]]) + W([[336, y], [336, y + 24]]) + W([[341, y], [341, y + 24]]) + W([[346, y], [346, y + 24]]) + motor(336, y + 42, "M") + T(304, y + 38, "Motor plug", { a: "end", s: 12, c: C.dim }) + T(304, y + 53, "fits one way", { a: "end", s: 12, c: C.dim }) }) }),
@@ -140,7 +166,7 @@
       how: "Pressing the button connects the pin to GND, and the ESP32 notices. Every simple switch works this way, including the bump switch.",
       care: "A 4-leg button has legs that are joined in pairs. If it always looks pressed, turn it a quarter turn.",
       ask: "a button between GPIO 17 and GND, using the built-in pull-up" },
-    { id: "touch", name: "Touch pad", need: "a coin, foil or any piece of metal, and one wire",
+    { id: "touch", name: "Touch pad (T1, T2)", need: "a coin, foil or any piece of metal, and one wire",
       draw: touch,
       how: "The ESP32-S3 can feel a finger near a piece of metal. There are no other parts.",
       care: "Only GPIO 1 to 14 can do this. Keep the wire short, and don't touch the pad while the board starts.",
@@ -172,7 +198,7 @@
       how: "Modules with SDA and SCL pins can all share the same wires. This is called I2C. Each module has its own address, like houses on one street, so add as many different ones as you like.",
       care: "Two modules with the same address clash. Ask your AI to check before you buy two of the same sensor.",
       ask: "a screen (0x3C) and a VL53L0X distance sensor (0x29) sharing I2C, SDA on GPIO 11 and SCL on GPIO 10" },
-    { id: "motion", name: "Motion", need: "AM312 motion sensor",
+    { id: "motion", name: "Motion (PIR)", need: "AM312 motion sensor",
       draw: (l) => modular(l, { module: "Motion", pins: [["3V3", "VIN (+)"], ["18", "OUT"], ["GND", "GND (&#8722;)"]] }),
       how: "It sees the heat of a person moving, and turns its OUT pin on.",
       care: "Give it about 30 seconds to settle after you switch it on.",
@@ -182,17 +208,30 @@
       how: "It uses radio waves to notice a person, even one sitting still. It talks to the ESP32 in messages: OT1 sends them and RX receives them.",
       care: "Use 3V3 only, never 5 V. Older radars send on <b>OT2</b> instead, so if you hear nothing, tell your AI and try that pin.",
       ask: "an HLK-LD2420 radar at 115200 baud, its OT1 on GPIO 16 and its RX on GPIO 43" },
-    { id: "rfid", name: "Card reader", need: "RC522 RFID reader and a card or tag",
+    { id: "rfid", name: "RFID card reader", need: "RC522 RFID reader and a card or tag",
       draw: (l) => modular(l, { module: "RC522", pins: [["3V3", "3.3V"], ["", "RST"], ["GND", "GND"], ["42", "MISO"], ["41", "MOSI"], ["40", "SCK"], ["39", "SDA (SS)"]] }),
       how: "It powers the card through the air and reads its number. Your program can then do something different for each card.",
       care: "Use 3V3 only. 5 V destroys it. Keep metal away from the reader. The IRQ pin can stay empty.",
       ask: "an RC522 RFID reader, SS on GPIO 39, SCK on 40, MOSI on 41, MISO on 42, and RST tied to 3.3 V" },
-    { id: "weight", name: "Weight", need: "load cell and HX711 amplifier",
+    { id: "weight", name: "Load cell (weight)", need: "load cell and HX711 amplifier",
       draw: (l) => modular(l, { module: "HX711", pins: [["3V3", "VCC"], ["GND", "GND"], ["13", "DT"], ["14", "SCK"]],
         extra: (y) => ({ h: 92, s: [["E+", "Red"], ["E&#8722;", "Blk"], ["A&#8722;", "Wht"], ["A+", "Grn"]].map(([a, b], i) => { const x = 282 + i * 36; return T(x, y - 7, a, { a: "middle", s: 12 }) + W([[x, y], [x, y + 28]]) + T(x, y + 46, b, { a: "middle", s: 12, c: C.dim }); }).join("") + `<rect x="262" y="${y + 28}" width="148" height="56" rx="8" fill="none" stroke="${C.edge}" stroke-width="1.5"/>` + T(336, y + 71, "Load cell", { a: "middle", b: 1 }) }) }),
       how: "The metal bar bends a tiny bit under weight. The amplifier makes that tiny signal big enough to read.",
       care: "Wire colors can differ, so check your load cell's page. If the weight goes down when you push, swap the white and green wires.",
-      ask: "a load cell on an HX711, DT on GPIO 13 and SCK on GPIO 14, that I need to calibrate with a known weight" }
+      ask: "a load cell on an HX711, DT on GPIO 13 and SCK on GPIO 14, that I need to calibrate with a known weight" },
+
+    { group: "Put it together" },
+    { id: "rover", name: "Small rover", need: "DRV8833 driver, VL53L0X distance sensor, two TT gear motors with wheels, a 4 AA battery box with a switch, a small USB power bank, a small swivel wheel or ball, jumper wires and a robot chassis",
+      draw: rover,
+      how: "The distance sensor is the robot's eyes, the ESP32 decides, and the driver turns the two wheels. The AA batteries run the motors and the power bank runs the ESP32, so a hard-working motor can't restart the program. The two <b>GND</b>s must be joined.",
+      care: "Keep the wheels off the table for the first test. Turn the battery box off before you change a wire or plug into your Chromebook. Some power banks switch off when so little power is used, so try another one if the ESP32 stops after a minute.",
+      steps: ["Find a chassis. Search a 3D-print site such as Printables for \"2WD TT motor robot chassis\", or cut one from stiff cardboard.",
+        "Try each part by itself first: <a href=\"#circuit-distance\">Distance</a>, then <a href=\"#circuit-twomotors\">Two motors</a>.",
+        "Unplug everything, wire it like the drawing, and ask a club helper to check it.",
+        "Put the program on with the wheels off the table. Swap a motor's two wires if it turns the wrong way.",
+        "Put it on the floor, and change one thing at a time with your AI."],
+      ask: "a VL53L0X distance sensor (SDA on GPIO 11, SCL on GPIO 10) and two TT gear motors on a DRV8833 driver, the left motor's IN1 on GPIO 21 and IN2 on GPIO 47, the right motor's IN3 on GPIO 13 and IN4 on GPIO 14",
+      make: "Make a small robot that waits 3 seconds, drives forward slowly, and backs up and turns when something is closer than 20 cm. Stop the motors if the distance sensor doesn't answer, and stop everything after 30 seconds." }
   ];
 
   root.BB_CIRCUITS = LIST;

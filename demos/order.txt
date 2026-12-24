@@ -1,0 +1,15 @@
+# The order of the demos on the Try a demo page. One folder name per line.
+hello
+buttons
+joystick
+knob
+touch
+distance
+tilt
+motion
+rfid
+load-cell
+led-ring
+servo
+stepper
+dc-motor

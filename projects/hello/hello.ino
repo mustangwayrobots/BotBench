@@ -1,6 +1,6 @@
 // hello: the first BotBench S3 project.
 // Shows a welcome on the screen, lights the LED ring in a rainbow, and beeps.
-// Press Button 1 to beep again.
+// Press Button 1 to beep again. The ring needs the battery and the MOTOR POWER switch on.
 
 #include <BotBench.h>
 #include <U8g2lib.h>
@@ -34,7 +34,6 @@ void setup() {
   for (int i = 0; i < BB_RING_COUNT; i++) {
     ring.setPixelColor(i, ring.ColorHSV(i * 65536L / BB_RING_COUNT));
   }
-  ring.show();
 
   // Two short beeps
   tone(BB_BUZZER, 880, 120);
@@ -43,6 +42,14 @@ void setup() {
 }
 
 void loop() {
+  // Send the colors again every half second, so the ring lights up even if
+  // MOTOR POWER is switched on after the program starts
+  static unsigned long lastRing = 0;
+  if (millis() - lastRing > 500) {
+    lastRing = millis();
+    ring.show();
+  }
+
   if (digitalRead(BB_BTN1) == LOW) {
     Serial.println("Button 1 pressed: beep!");
     tone(BB_BUZZER, 1000, 100);

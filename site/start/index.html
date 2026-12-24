@@ -15,6 +15,8 @@
   .stages button small { display: block; font: 500 .68rem 'JetBrains Mono', monospace; color: var(--dim); letter-spacing: .5px; margin-top: .15rem; }
   .stages button[aria-selected="true"] { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.1); }
   .stages button.done small { color: var(--ok); }
+  .stages button:focus-visible, .btn:focus-visible, .flash-btn:focus-visible, summary:focus-visible, .chips button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+  .one h2:focus { outline: none; }
 
   /* One step at a time */
   .progress { display: flex; gap: .35rem; margin-bottom: 1.2rem; }
@@ -33,6 +35,14 @@
   .nav { display: flex; justify-content: space-between; align-items: center; gap: .6rem; margin-top: 1.6rem; }
   .nav .btn { font-size: .78rem; padding: .85rem 1.4rem; }
   .bigbtn { margin-top: 1rem; }
+  .also { display: inline-block; margin: 1rem 0 0 1rem; font-weight: 600; font-size: .92rem; }
+  .power { margin-top: .9rem; padding: .7rem .9rem; border-radius: 10px; border: 1px solid rgba(251,191,36,.45); background: rgba(251,191,36,.08); color: #fde68a; font-size: .93rem; }
+  .power b { color: inherit; }
+  .boardmap { display: block; width: 100%; height: auto; margin-top: .8rem; }
+  .msg { margin-top: .5rem; font-size: .92rem; min-height: 1.4em; }
+  .msg.bad { color: #fecaca; } .msg.ok { color: #a7f3d0; } .msg.wait { color: var(--muted); }
+  .words { display: grid; grid-template-columns: max-content 1fr; gap: .45rem 1rem; font-size: .92rem; }
+  .words dt { font-weight: 600; color: var(--text); }
   .you { margin-top: 1rem; }
   .you input { width: 100%; padding: .8rem 1rem; background: var(--bg-2); color: var(--text); border: 1px solid var(--border-2); border-radius: 10px; font: 500 .95rem 'Inter', sans-serif; }
   .you input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
@@ -60,6 +70,7 @@
   .chips button { cursor: pointer; padding: .5rem .8rem; border-radius: 999px; border: 1px solid var(--border-2); background: rgba(255,255,255,.02); color: var(--muted); font: 600 .85rem 'Inter', sans-serif; }
   .chips button:hover { border-color: var(--accent); color: var(--text); }
   .chips button[aria-pressed="true"] { color: var(--text); border-color: var(--accent); background: rgba(56,189,248,.14); }
+  .build { margin: 0 0 1rem 1.2rem; font-size: .95rem; } .build li { margin: .35rem 0; }
   #circuit { scroll-margin-top: 16px; }
   #circuit h2 { font-family: 'Orbitron', sans-serif; font-size: 1.15rem; letter-spacing: 1px; margin-bottom: .2rem; }
   .drawing { background: #08111f; border: 1px solid var(--border-2); border-radius: 12px; padding: 1rem; margin: 1rem 0; }
@@ -77,7 +88,8 @@
     .drawing { padding: .5rem .2rem; }
     .loop { grid-template-columns: 1fr; }
     .hello { grid-template-columns: 1fr; }
-    .ideas { grid-template-columns: 1fr; gap: .1rem; }
+    .ideas, .words { grid-template-columns: 1fr; gap: .1rem; }
+    .also { margin-left: 0; display: block; }
   }
 </style>
 </head>
@@ -96,17 +108,17 @@
     <p class="subtitle"><b>No coding needed.</b> You tell an AI what you want the board to do. It writes the code, and you put it on your board with one click.</p>
   </header>
 
-  <div class="stages" role="tablist">
-    <button role="tab" data-stage="first">First club day<small>5 steps</small></button>
-    <button role="tab" data-stage="every">Every club day<small>ask · flash · test</small></button>
-    <button role="tab" data-stage="circuits">Example circuits<small>wire your own</small></button>
-    <button role="tab" data-stage="help">Help &amp; ideas<small>when you need it</small></button>
+  <div class="stages" role="tablist" aria-label="Parts of the guide">
+    <button role="tab" id="tab-first" aria-controls="wizard" data-stage="first">First club day<small>6 steps</small></button>
+    <button role="tab" id="tab-every" aria-controls="every" data-stage="every">Every club day<small>ask · flash · test</small></button>
+    <button role="tab" id="tab-circuits" aria-controls="circuits" data-stage="circuits">Example circuits<small>wire your own</small></button>
+    <button role="tab" id="tab-help" aria-controls="help" data-stage="help">Help &amp; ideas<small>when you need it</small></button>
   </div>
 
   <!-- One card. The script shows one step of the chosen stage at a time. -->
-  <section class="card" id="wizard">
+  <section class="card" id="wizard" role="tabpanel" aria-labelledby="tab-first">
     <div class="card-pad">
-      <div class="progress" id="bar"></div>
+      <div class="progress" id="bar" aria-hidden="true"></div>
       <div class="one" id="stepbox"></div>
       <div class="nav">
         <button class="btn btn-ghost" id="back">Back</button>
@@ -115,7 +127,7 @@
     </div>
   </section>
 
-  <section class="card" id="every" hidden>
+  <section class="card" id="every" role="tabpanel" aria-labelledby="tab-every" hidden>
     <div class="card-pad">
       <div class="kicker">Every club day</div>
       <h2 class="title">Ask, flash, test</h2>
@@ -123,8 +135,8 @@
         <div>
           <div class="n">1</div>
           <h3>Open your AI</h3>
-          <p>Click your <b>botbench</b> codespace. Make the chat big with ⤢.</p>
-          <a class="btn btn-primary" href="https://github.com/codespaces" target="_blank" rel="noopener">Open my AI</a>
+          <p>Click <b>Resume this codespace</b>. Make the chat big with ⤢.</p>
+          <a class="btn btn-primary ailink" href="https://github.com/codespaces" target="_blank" rel="noopener">Open my AI</a>
         </div>
         <div>
           <div class="n">2</div>
@@ -134,22 +146,24 @@
         <div>
           <div class="n">3</div>
           <h3>Flash and test</h3>
-          <p>Two minutes later, put it on your board. Tell the AI what you saw.</p>
+          <p>When the AI says <b>saved</b>, put it on your board. Tell the AI what you saw.</p>
           <a class="btn btn-primary fwlink" href="#" target="_blank" rel="noopener">Flash my board</a>
         </div>
       </div>
       <p class="ask" style="margin-top:1.1rem">When I press Button 1, turn the servo to 35 degrees and beep. Build it.</p>
-      <p class="small" style="margin-top:.8rem">Close the tab when you're done. Your work is saved. Need more? See <a href="#" data-goto="help">Help &amp; ideas</a>.</p>
+      <p class="power"><b>⚡ Turn on MOTOR POWER</b> when you use the LED ring, servo, stepper or DC motor. They stay dark or still without it.</p>
+      <p class="small" style="margin-top:.8rem">Before you close the tab, check that the AI's last message says it's saved. Need more? See <a href="#" data-goto="help">Help &amp; ideas</a>, or <a class="demolink" href="#" target="_blank" rel="noopener">try a ready-made demo</a>.</p>
+      <p class="small" id="whose" style="margin-top:.3rem" hidden>Your copy: <b id="whosename"></b>. <a href="#" id="notme">Not you?</a></p>
     </div>
   </section>
 
-  <div id="circuits" style="width:100%;max-width:720px" hidden>
+  <div id="circuits" role="tabpanel" aria-labelledby="tab-circuits" style="width:100%;max-width:720px" hidden>
     <section class="card"><div class="card-pad">
       <div class="kicker">Example circuits</div>
       <h2 class="title">Build your own robot</h2>
-      <p class="muted">Your BotBench has these parts wired up already. Here's how to wire each one to your own ESP32-S3. Pick a part:</p>
-      <div class="picker" id="picker"></div>
-      <details class="how"><summary>Read this before you wire anything</summary>
+      <p class="muted">Your BotBench has these parts wired up already. Here's how to wire each one to your own ESP32-S3.</p>
+      <p class="muted" style="margin-top:.6rem"><b>Which ESP32 to buy:</b> an <b>ESP32-S3-DevKitC-1</b> with <b>N8R2</b>, <b>N8R8</b> or <b>N16R8</b> printed on its metal can. Other ones, such as a plain ESP32 or a small S3 with 4 MB, won't run your BotBench projects.</p>
+      <details class="how" open><summary>Read this before you wire anything</summary>
         <ul>
           <li><b>Unplug everything first.</b> Check each wire against the drawing, then plug in. Ask a club helper to look the first time.</li>
           <li><b>Go by the names printed on the module,</b> not where the pins are in the drawing. The order changes from maker to maker.</li>
@@ -160,11 +174,12 @@
           <li><b>These are the same pins as your BotBench,</b> so your projects work without changes. If you use other pins, tell your AI. Stay away from 0, 3, 19, 20, 26 to 37 and 43 to 46 unless a drawing here uses them.</li>
         </ul>
       </details>
+      <div class="picker" id="picker"></div>
     </div></section>
     <section class="card" id="circuit"><div class="card-pad" id="circuitbox" aria-live="polite"></div></section>
   </div>
 
-  <section class="card helpcard" id="help" hidden>
+  <section class="card helpcard" id="help" role="tabpanel" aria-labelledby="tab-help" hidden>
     <div class="card-pad">
       <details class="help"><summary>Coming back to a project</summary><div class="body">
         <p>Open your AI and say which project:</p>
@@ -178,23 +193,38 @@
         <p class="ask">Take the old hello-me firmware off my firmware page.</p>
       </div></details>
       <details class="help"><summary>Ideas to try</summary><div class="body">
+        <p style="margin-bottom:.7rem">⚡ means turn on <b>MOTOR POWER</b> first.</p>
         <dl class="ideas">
-          <dt>React</dt><dd>"Each button plays a different note and changes the ring color."</dd>
-          <dt>Move</dt><dd>"Turn the stepper half a turn every time I press the bump switch."</dd>
+          <dt>React</dt><dd>"Each button plays a different note and changes the ring color." ⚡</dd>
+          <dt>Move</dt><dd>"Turn the stepper half a turn every time I press the bump switch." ⚡</dd>
           <dt>Sense</dt><dd>"Show the distance in centimetres on the screen and beep faster as my hand gets closer."</dd>
-          <dt>Combine</dt><dd>"Make a door lock: when I tap the right RFID card the servo opens and the ring goes green."</dd>
-          <dt>Your robot</dt><dd>"I found this robot online [link]. Which of my BotBench parts does it need, and how would I wire them to my own ESP32?" Then look at <a href="#" data-goto="circuits">Example circuits</a>.</dd>
+          <dt>Combine</dt><dd>"Make a door lock: when I tap the right RFID card the servo opens and the ring goes green." ⚡</dd>
+          <dt>No AI left</dt><dd><a class="demolink" href="#" target="_blank" rel="noopener">Try a ready-made demo</a> for almost every part of the board.</dd>
+          <dt>Your robot</dt><dd>"I found this robot online [link]. Which of my BotBench parts does it need, and how would I wire them to my own ESP32?" Then look at <a href="#" data-goto="circuits">Example circuits</a>, and start with the <a href="#circuit-rover">small rover</a>.</dd>
         </dl>
       </div></details>
       <details class="help"><summary>Stuck? Common problems</summary><div class="body"><ul style="padding-left:1.2rem;display:grid;gap:.4rem">
-        <li><b>Board not in the port list:</b> try another cable (some only charge). Then hold BOOT, tap RESET, let go of BOOT, and try again.</li>
-        <li><b>Firmware doesn't show up:</b> wait 2 minutes and click Check again. Still nothing? Tell the AI "my firmware didn't show up" and it will check the build.</li>
+        <li><b>The LED ring is dark, or the servo, stepper or motor doesn't move:</b> turn on the <b>MOTOR POWER</b> switch. Still nothing? The battery may be empty or missing, so ask a club helper. Do this before you ask the AI to change anything.</li>
+        <li><b>Board not in the port list, or the install stops:</b> use the socket marked <b>USB</b> on the ESP32, not UART and not CHARGE. Then try another cable, because some only charge. Then hold <b>Button 1</b> while you plug in the cable, install, and press <b>RESET</b> on the ESP32 once.
+          <img class="boardmap" src="../assets/board-map.svg" alt="Map of the board: the USB socket is on the ESP32's top edge, MOTOR POWER is on the right side, Button 1 is at the bottom."></li>
+        <li><b>Firmware doesn't show up:</b> wait a minute and click Check again. Still nothing? Tell the AI <b>"My firmware didn't show up"</b> and it will check.</li>
+        <li><b>The AI says "not saved yet":</b> leave the tab open. It keeps trying. If it still says so at the end of club, tell a helper before you close it.</li>
         <li><b>I closed the chat by mistake:</b> press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>I</kbd>. Or click the small Copilot icon at the top of the screen, next to the search box. Then click <b>⤢</b> to make it big again.</li>
         <li><b>Enter doesn't send in the chat:</b> click the ↑ arrow.</li>
-        <li><b>Codespace gone:</b> they're deleted after 30 days unused. Go to First club day, step 4. Your projects are all still there.</li>
-        <li><b>The AI says you've run out:</b> the free plan has a monthly limit. Tell a club helper. To make it last, ask for one thing at a time, and say exactly what you want.</li>
+        <li><b>Codespace gone:</b> they're deleted after 30 days unused. Go to First club day, step 5, and make a new one. Everything that was saved is still there.</li>
+        <li><b>The AI says you've run out:</b> the free plan has a monthly limit. Tell a club helper, and <a class="demolink" href="#" target="_blank" rel="noopener">try the ready-made demos</a> until it's back. To make it last, ask for one thing at a time, and say exactly what you want.</li>
         <li><b>Your copy is from last year:</b> ask the AI <b>"Update my BotBench."</b> It gets the club's newest tools and leaves your projects alone.</li>
       </ul></div></details>
+      <details class="help"><summary>Words you'll see</summary><div class="body"><dl class="words">
+        <dt>Firmware</dt><dd>The program that's on your board.</dd>
+        <dt>Flash or install</dt><dd>Put a program on the board.</dd>
+        <dt>Build</dt><dd>Turn the AI's code into firmware. The AI does this.</dd>
+        <dt>Codespace</dt><dd>Your own computer on the internet, where the AI works.</dd>
+        <dt>Repository, or your copy</dt><dd>The folder on GitHub where your projects are kept.</dd>
+        <dt>Port</dt><dd>The name your Chromebook gives the board when it's plugged in.</dd>
+        <dt>Version code</dt><dd>A short code, like a1b2c3d, for one saved version of a project.</dd>
+        <dt>Pin or GPIO</dt><dd>A numbered metal leg on the ESP32 that a wire goes to.</dd>
+      </dl></div></details>
     </div>
   </section>
 
@@ -215,7 +245,7 @@
   }
   const src = "https://github.com/" + TEMPLATE.owner + "/" + TEMPLATE.repo;
   $("srclink").href = src; $("footsrc").href = src;
-  const copyUrl = "https://github.com/new?template_name=" + TEMPLATE.repo + "&template_owner=" + TEMPLATE.owner;
+  const copyUrl = "https://github.com/new?template_name=" + TEMPLATE.repo + "&template_owner=" + TEMPLATE.owner + "&name=botbench&visibility=public";
 
   // Small memory in the browser: the student's username and how far they got.
   const store = {
@@ -223,36 +253,74 @@
     set(k, v) { try { localStorage.setItem("bb-" + k, v); } catch (e) {} }
   };
   const user = () => store.get("user");
-  const fwUrl = () => "https://" + clubHost + "/" + TEMPLATE.repo + "/" + (user() ? "?u=" + encodeURIComponent(user()) : "");
-  const aiUrl = () => user() ? "https://codespaces.new/" + user() + "/botbench" : "https://github.com/codespaces";
+  const fwUrl = () => "https://" + clubHost + "/" + TEMPLATE.repo + "/" + (user() ? "?u=" + encodeURIComponent(user()) + (repo().toLowerCase() !== "botbench" ? "&r=" + encodeURIComponent(repo()) : "") : "");
+  // The student's own copy, for a repo that isn't called botbench too (the firmware page saves that name).
+  const repo = () => store.get("repo") || "botbench";
+  // quickstart=1 offers the codespace they already have, instead of always making another one.
+  const aiUrl = () => user() ? "https://codespaces.new/" + user() + "/" + repo() + "?quickstart=1" : "https://github.com/codespaces";
+  const demoUrl = "https://" + clubHost + "/" + TEMPLATE.repo + "/?demo";
+
+  // What people type or paste as a username: sam, @sam, https://github.com/sam/botbench ...
+  // Gives { user, repo } or { error }.
+  function readUser(text) {
+    let s = text.trim();
+    if (!s) return { error: "Type your GitHub username first." };
+    const link = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^\/?#]+)(?:\/([^\/?#]+))?/i.exec(s);
+    let name = link ? link[1] : s.replace(/^@/, "");
+    if (/@/.test(name)) return { error: "That looks like an email address. Your username is the short name GitHub shows when you click your picture, top right." };
+    if (/\s/.test(name)) return { error: "GitHub usernames have no spaces. Click your picture at the top right of GitHub to see yours." };
+    if (!/^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$/.test(name)) return { error: "GitHub usernames only have letters, numbers and dashes. Click your picture at the top right of GitHub to see yours." };
+    return { user: name, repo: link && link[2] ? link[2].replace(/\.git$/, "") : "" };
+  }
+  // Is the copy there? true, false, or null when GitHub can't be reached.
+  async function copyExists(u, r) {
+    try {
+      const a = await fetch("https://raw.githubusercontent.com/" + u + "/" + r + "/HEAD/AGENTS.md?t=" + Date.now(), { cache: "no-store" });
+      return a.ok ? true : a.status === 404 ? false : null;
+    } catch (e) { return null; }
+  }
 
   const COLORS = ["red", "orange", "yellow", "green", "blue", "purple", "pink", "white"];
 
   const STAGES = {
     first: { next: "every", steps: [
+      { title: "Meet your board",
+        big: "Put a ready-made demo on your BotBench. You don't need an account for this.",
+        button: { label: "Try a demo", href: demoUrl },
+        after: `<img class="boardmap" src="../assets/board-map.svg" alt="Map of the board. 1: plug the cable into the socket marked USB on the top edge of the ESP32. 2: the MOTOR POWER switch is on the right side. 3: if it won't connect, hold Button 1 while you plug in.">`,
+        how: `<ol><li>Plug the USB cable into your Chromebook and into the socket marked <b>USB</b> on the ESP32.</li>
+              <li>Click <b>Try a demo</b>, pick <b>hello</b> and click <b>Put it on my board</b>.</li>
+              <li>Pick the port (it often says <i>USB JTAG/serial</i>), click <b>Connect</b>, then <b>Install</b>.</li>
+              <li>The screen says hello. Try another demo, or go on to step 2.</li></ol>` },
       { title: "Make a GitHub account",
         big: "Sign up at GitHub with your <b>school Google account</b>.",
         why: "GitHub is where your projects are saved.",
         button: { label: "Sign up", href: "https://github.com/signup" },
-        how: `<ol><li>Click <b>Continue with Google</b> and pick your school account. (If that's blocked, use an email and a new password.)</li>
-              <li>Pick a username that isn't your real name, like <code>sam-builds-bots</code>.</li></ol>` },
+        also: { label: "Then hide my email", href: "https://github.com/settings/emails" },
+        how: `<ol><li>Click <b>Continue with Google</b> and pick your school account. If that's blocked, tell a club helper.</li>
+              <li>Pick a username that isn't your real name, like <code>sam-builds-bots</code>.</li>
+              <li>Click <b>Then hide my email</b> and turn on <b>Keep my email addresses private</b>. Your work will be public, and your email shouldn't be.</li></ol>` },
       { title: "Turn on the AI helper",
         big: "Open Copilot and start <b>Copilot Free</b>.",
         why: "This is the AI that writes your code.",
         button: { label: "Open Copilot", href: "https://github.com/copilot" },
-        how: `<ol><li>Make sure you're signed in to GitHub.</li><li>If it asks, click to start using <b>Copilot Free</b>. That's all.</li></ol>` },
+        also: { label: "Then keep my chats private", href: "https://github.com/settings/copilot" },
+        how: `<ol><li>Make sure you're signed in to GitHub.</li><li>If it asks, click to start using <b>Copilot Free</b>. You don't need to pay or add a card.</li>
+              <li>Click <b>Then keep my chats private</b>. Next to <b>Allow GitHub to use my data for AI model training</b>, pick <b>Disabled</b>.</li></ol>` },
       { title: "Make your own copy",
-        big: "Make your own copy of BotBench and call it <code>botbench</code>.",
+        big: "Make your own copy of BotBench.",
         why: "Everything you make is saved there.",
         button: { label: "Make my copy", href: copyUrl },
         username: true,
-        how: `<ol><li>In <b>Repository name</b>, type <code>botbench</code>.</li>
-              <li>Leave it <b>Public</b>. Never put your full name, address or photos in it.</li>
-              <li>Click <b>Create repository</b>.</li></ol>` },
+        how: `<ol><li>The name <code>botbench</code> and <b>Public</b> are filled in for you. Leave them like that.</li>
+              <li>Click <b>Create repository</b>.</li>
+              <li>Come back here and type your username in the box above.</li>
+              <li>Never put your full name, address, passwords or photos in your copy. Anyone can see it.</li></ol>` },
       { title: "Open your AI",
         big: "Start your codespace, then make the chat fill the screen.",
-        why: "The first time takes about 5 minutes. If it asks whether you trust the folder, click Trust Folder & Continue.",
+        why: "The first time takes about 5 minutes. While you wait, try more demos.",
         button: { label: "Open my AI", href: aiUrl },
+        also: { label: "Try more demos", href: demoUrl },
         how: `<ol><li>Click <b>Create codespace</b> and wait for it to load. If it asks "Do you trust the authors of the files in this folder?", click <b>Trust Folder &amp; Continue</b>.</li>
               <li>Find the <b>Chat</b> panel on the right and click <b>⤢</b> at its top corner.</li>
               <li>Type <b>hi</b> and click the <b>↑</b> arrow. If it asks you to sign in or allow something, say yes.</li>
@@ -261,16 +329,18 @@
       { title: "Your first project",
         big: "Make the board say hello to you. Fill in these two boxes, then copy the message into the chat and send it.",
         hello: true,
-        why: "The AI writes the code and checks it, and your work is sent to your firmware page by itself. When it says it's done, wait about 2 minutes.",
+        power: "<b>⚡ Turn on the MOTOR POWER switch</b> on the right side of the board. The LED ring stays dark without it.",
+        why: "When the AI says it's saved, put it on your board. That's usually less than a minute.",
         button: { label: "Put it on my board", href: fwUrl },
-        how: `<ol><li>Plug in your BotBench with the USB cable.</li>
+        how: `<ol><li>Plug the cable into the socket marked <b>USB</b> on the ESP32.</li>
               <li>Click <b>Put it on my board</b>, pick the port, click <b>Connect</b>, then <b>Install</b>.</li>
-              <li>Wait about 30 seconds. The board restarts and runs your project. 🎉</li></ol>` },
+              <li>Wait until it says it's done. The board restarts and runs your project. 🎉</li></ol>` },
       { finish: true, title: "You did it!",
         big: "From now on, every club day is just three things: ask, flash, test." }
     ]}
   };
 
+  const COPY_STEP = STAGES.first.steps.findIndex(s => s.username);
   let stage = "first", idx = 0;
 
   function esc(s) { return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -282,11 +352,12 @@
     store.set("circuit", c.id);
     history.replaceState(null, "", "#circuit-" + c.id);
     document.querySelectorAll("[data-circuit]").forEach(b => b.setAttribute("aria-pressed", b.dataset.circuit === c.id));
-    const msg = "I wired my own ESP32-S3 with " + c.ask + ". Make a small project that tests it. Build it.";
-    $("circuitbox").innerHTML = `<h2>${c.name}</h2><p class="small">You need: an ESP32-S3 board, ${c.need}.</p>
+    const msg = "I wired my own ESP32-S3 with " + c.ask + ". " + (c.make || "Make a small project that tests it.") + " Build it.";
+    $("circuitbox").innerHTML = `<h2>${c.name}</h2><p class="small">You need: an ESP32-S3-DevKitC-1 (N8R2, N8R8 or N16R8), ${c.need}.</p>
       <div class="drawing">${bbDrawCircuit(c)}</div>
       <p class="small" style="margin-bottom:1rem"><b>Unplug everything before you wire.</b> Go by the names printed on your module, because the pins may be in a different order.</p>
       <div class="facts"><p><b class="k">How it works</b>${c.how}</p><p class="care"><b class="k">Watch out</b>${c.care}</p></div>
+      ${c.steps ? `<label class="field">Step by step</label><ol class="build">${c.steps.map(s => `<li>${s}</li>`).join("")}</ol>` : ""}
       <label class="field">Then tell your AI</label>
       <div class="copybox"><p class="ask">${esc(msg)}</p><button class="btn btn-ghost" id="copycircuit">Copy</button></div>`;
     $("copycircuit").addEventListener("click", () => {
@@ -300,8 +371,11 @@
   function show(newStage, newIdx) {
     stage = newStage; idx = newIdx || 0;
     store.set("stage", stage); store.set("idx", String(idx));
+    if (stage === "first") store.set("firstidx", String(idx));
+    document.body.classList.toggle("compact", stage !== "first" || idx > 0);
     document.querySelectorAll(".stages button").forEach(b => {
       b.setAttribute("aria-selected", b.dataset.stage === stage);
+      b.tabIndex = b.dataset.stage === stage ? 0 : -1;
       const order = ["first", "every"];
       b.classList.toggle("done", order.indexOf(b.dataset.stage) >= 0 && order.indexOf(b.dataset.stage) < order.indexOf(store.get("reached") || "first"));
     });
@@ -310,6 +384,9 @@
     if (stage === "circuits") showCircuit(store.get("circuit"));
     else if (location.hash.startsWith("#circuit-")) history.replaceState(null, "", location.pathname + location.search);
     document.querySelectorAll(".fwlink").forEach(a => a.href = fwUrl());
+    document.querySelectorAll(".ailink").forEach(a => a.href = aiUrl());
+    document.querySelectorAll(".demolink").forEach(a => a.href = demoUrl);
+    $("whose").hidden = !user(); $("whosename").textContent = user() + "/" + repo();
     if (!wizard) return;
 
     const steps = STAGES[stage].steps, s = steps[idx], real = steps.filter(x => !x.finish).length;
@@ -318,7 +395,7 @@
     $("stepbox").innerHTML = `
       <div class="${s.finish ? "finish" : ""}">
         ${s.finish ? `<div class="emoji">🎉</div>` : `<div class="stepcount">Step ${idx + 1} of ${real}</div>`}
-        <h2>${s.title}</h2>
+        <h2 id="steptitle" tabindex="-1">${s.title}</h2>
         <p class="big">${s.big}</p>
         ${s.hello ? `<div class="hello">
             <div><label class="field" for="hname">Name to show on the board's screen</label>
@@ -330,20 +407,22 @@
           </div>
           <label class="field">Your message for the AI</label>
           <div class="copybox"><p class="ask" id="asktext"></p><button class="btn btn-ghost" id="copyask">Copy</button></div>` : ""}
+        ${s.power ? `<p class="power">${s.power}</p>` : ""}
         ${s.why ? `<p class="why">${s.why}</p>` : ""}
         ${s.button ? `<a class="flash-btn bigbtn" href="${href}" target="_blank" rel="noopener">${s.button.label}</a>` : ""}
+        ${s.also ? `<a class="also" href="${s.also.href}" target="_blank" rel="noopener">${s.also.label}</a>` : ""}
         ${s.username ? `<div class="you"><label class="field" for="user">Then type your GitHub username</label>
-            <input id="user" placeholder="sam-builds-bots" autocomplete="off" spellcheck="false" value="${esc(user())}"></div>` : ""}
-        ${s.how ? `<details class="how"><summary>Show me how</summary>${s.how}</details>` : ""}
+            <input id="user" placeholder="sam-builds-bots" autocomplete="off" spellcheck="false" value="${esc(user())}" aria-describedby="usermsg">
+            <p class="msg" id="usermsg" role="status"></p></div>` : ""}
+        ${s.how ? `<details class="how" open><summary>Show me how</summary>${s.how}</details>` : ""}
+        ${s.after || ""}
       </div>`;
     $("back").style.visibility = idx === 0 ? "hidden" : "visible";
     const last = idx === steps.length - 1;
     $("next").textContent = last ? "Go to every club day" : (steps[idx + 1].finish ? "Done" : "Next");
     if (s.username) {
-      $("user").addEventListener("input", (e) => {
-        const u = e.target.value.trim().replace(/^@/, "");
-        store.set("user", /^[A-Za-z0-9-]{1,39}$/.test(u) ? u : "");
-      });
+      $("user").addEventListener("input", () => { skipCheck = false; say("", ""); $("next").textContent = "Next"; });
+      $("user").addEventListener("keydown", (e) => { if (e.key === "Enter") $("next").click(); });
     }
     if (s.hello) {
       const msg = () => "Make a project called hello-me that shows my name, " + ($("hname").value.trim() || "Sam") +
@@ -357,15 +436,60 @@
     }
   }
 
-  $("next").addEventListener("click", () => {
+  let skipCheck = false;   // the student chose to go on although GitHub didn't show the copy
+  function say(kind, text) { const m = $("usermsg"); if (m) { m.className = "msg " + kind; m.textContent = text; } }
+
+  // Check the username before going on, so a typo is caught here and not two steps later.
+  async function usernameOk() {
+    const got = readUser($("user").value);
+    if (got.error) { store.set("user", ""); say("bad", got.error); return false; }
+    const r = got.repo || "botbench";
+    store.set("user", got.user); store.set("repo", r.toLowerCase() === "botbench" ? "" : r);
+    if (skipCheck) return true;
+    say("wait", "Looking for your copy...");
+    const there = await copyExists(got.user, r);
+    if (there === true) return true;
+    if (there === false) say("bad", "I can't find " + got.user + "/" + r + " on GitHub. Check the spelling, that you clicked Create repository, and that the copy is Public. A brand new copy can take a minute.");
+    else say("bad", "I can't reach GitHub to check your copy. Check the Wi-Fi, or go on anyway.");
+    skipCheck = true; $("next").textContent = "Go on anyway";
+    return false;
+  }
+
+  $("next").addEventListener("click", async () => {
     const st = STAGES[stage];
-    if (idx < st.steps.length - 1) return show(stage, idx + 1);
+    if (st.steps[idx].username) {
+      $("next").disabled = true;
+      const ok = await usernameOk();
+      $("next").disabled = false;
+      if (!ok) { $("user").focus({ preventScroll: true }); return; }
+      skipCheck = false;
+    }
+    if (idx < st.steps.length - 1) { show(stage, idx + 1); return toStep(); }
     const order = ["first", "every"];
     if (order.indexOf(st.next) > order.indexOf(store.get("reached") || "first")) store.set("reached", st.next);
     show(st.next, 0);
   });
-  $("back").addEventListener("click", () => show(stage, Math.max(0, idx - 1)));
-  document.querySelectorAll(".stages button").forEach(b => b.addEventListener("click", () => show(b.dataset.stage, 0)));
+  $("back").addEventListener("click", () => { skipCheck = false; show(stage, Math.max(0, idx - 1)); toStep(); });
+
+  // After Next or Back: bring the step into view and move the keyboard there, so a screen reader reads it.
+  function toStep() {
+    const h = $("steptitle");
+    if (h) h.focus({ preventScroll: true });
+    document.querySelector(".stages").scrollIntoView();
+  }
+
+  const tabs = [...document.querySelectorAll(".stages button")];
+  // Going back to First club day continues at the step they were on.
+  tabs.forEach((b, i) => {
+    b.addEventListener("click", () => show(b.dataset.stage, b.dataset.stage === "first" ? Math.min(+store.get("firstidx") || 0, STAGES.first.steps.length - 2) : 0));
+    b.addEventListener("keydown", (e) => {
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      const n = tabs[(to + tabs.length) % tabs.length]; n.click(); n.focus();
+    });
+  });
+  $("notme").addEventListener("click", (e) => { e.preventDefault(); store.set("user", ""); store.set("repo", ""); show("first", COPY_STEP); toStep(); });
   document.querySelectorAll("[data-goto]").forEach(a => a.addEventListener("click", (e) => { e.preventDefault(); show(a.dataset.goto, 0); }));
 
   // Start where the student left off. Someone who finished setup lands on "Every club day".
