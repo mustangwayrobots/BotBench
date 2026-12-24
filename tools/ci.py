@@ -109,12 +109,12 @@ def update_demos(pages, demos, now):
     items = {i["project"]: i for i in pages.json("demos/list.json", [])}
     for p in demos:
         name = p["name"]
-        data = (BUILD / "ci" / "demo" / name / "firmware.bin").read_bytes()
-        pages.write(f"demos/{name}/firmware.bin", data)
-        pages.write_json(f"demos/{name}/manifest.json", sync.manifest(name, now))
+        pieces = sync.read_pieces(BUILD / "ci" / "demo" / name)
+        sync.write_firmware(pages, f"demos/{name}", name, pieces, now)
         built[name] = p["tree"]
         items[name] = {"id": name, "project": name, "built": now.isoformat(timespec="seconds"),
-                       "commit": sync.rev("HEAD")[:7], "manifest": f"demos/{name}/manifest.json", "bytes": len(data)}
+                       "commit": sync.rev("HEAD")[:7], "manifest": f"demos/{name}/manifest.json", 
+                       "bytes": sum(map(len, pieces.values()))}
     here = sync.projects(DEMOS)
     for gone in set(items) | set(built):
         if gone not in here:
@@ -146,8 +146,8 @@ def publish():
             if p["kind"] != "project" or built.get(p["name"]) != p["seen"]:
                 continue    # a codespace put newer firmware there while this was building
             if p["ok"]:
-                data = (BUILD / "ci" / "project" / p["name"] / "firmware.bin").read_bytes()
-                sync.add_firmware(pages, p["name"], data, p["tree"], head, message(p["name"]), now)
+                pieces = sync.read_pieces(BUILD / "ci" / "project" / p["name"])
+                sync.add_firmware(pages, p["name"], pieces, p["tree"], head, message(p["name"]), now)
             else:
                 sync.mark_built(pages, p["name"], p["tree"], False)
         if bb.repo_is_club() and DEMOS.is_dir():

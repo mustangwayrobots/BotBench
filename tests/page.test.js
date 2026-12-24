@@ -238,6 +238,46 @@ test("the board help pop-up is about BotBench", async () => {
   return t;
 });
 
+// Runs the real installer against a pretend board, and reports what it would do to the board's memory.
+async function install(manifest) {
+  const t = await open(PAGE, {});
+  await t.page.evaluate(async (m) => {
+    const did = window.did = { erased: false, wrote: null };
+    // The installer puts its ESP32 driver here just before using it.
+    Object.defineProperty(window, "esploader", { set(d) {
+      d.main = async () => { d.chip = { CHIP_NAME: "ESP32-S3" }; };
+      d.flashId = d.after = async () => {};
+      d.eraseFlash = async () => { did.erased = true; };
+      d.writeFlash = async (o) => { did.wrote = o.fileArray.map((f) => [f.address, f.data.length]); };
+    } });
+    const { EwtInstallDialog } = await import("/BotBench/assets/esp-web-tools/install-dialog-ChRWE6GU.js");
+    const dialog = new EwtInstallDialog();
+    dialog.port = { readable: {}, writable: {}, getInfo: () => ({}), close: async () => {}, open: async () => {}, setSignals: async () => {} };
+    for (const p of m.builds[0].parts) p.path = URL.createObjectURL(new Blob([new Uint8Array(p.size)]));
+    dialog.manifestPath = URL.createObjectURL(new Blob([JSON.stringify({ name: "x", version: "1", new_install_improv_wait_time: 0, ...m })]));
+    document.body.append(dialog);
+  }, manifest);
+  const dialog = t.page.locator("ewt-install-dialog");
+  await dialog.locator("ew-list-item", { hasText: "Install x" }).click();
+  const warning = await dialog.evaluate((e) => e.updateComplete.then(() => e.shadowRoot.textContent));
+  await dialog.locator("ew-text-button", { hasText: "Install" }).click();
+  await t.page.waitForFunction(() => window.did.wrote);
+  return { t, warned: /will be erased/.test(warning), ...(await t.page.evaluate(() => window.did)) };
+}
+
+test("installing keeps what a project saved on the board", async () => {
+  const parts = [[0, 20480], [0x8000, 4096], [0xe000, 4096], [0x10000, 368640]];
+  const r = await install({ botbench_keep_saved: true, builds: [{ chipFamily: "ESP32-S3", parts: parts.map(([offset, size]) => ({ offset, size })) }] });
+  assert.deepEqual([r.warned, r.erased, r.wrote], [false, false, parts]);
+  return r.t;
+});
+
+test("an older build still installs the old way", async () => {
+  const r = await install({ builds: [{ chipFamily: "ESP32-S3", parts: [{ offset: 0, size: 8192 }] }] });
+  assert.deepEqual([r.warned, r.erased, r.wrote], [true, true, [[0, 8192]]]);
+  return r.t;
+});
+
 (async () => {
   browser = await chromium.launch();
   let failed = 0;

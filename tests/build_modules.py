@@ -12,9 +12,9 @@ bad = []
 for where in ("tests/modules", "projects", "demos"):
     for name in sync.projects(ROOT / where):
         print(f"::group::{where}/{name}", flush=True)
-        firmware = bb.compile_project(ROOT / where / name, sync.BUILD / "checks" / where / name)
+        pieces = bb.compile_project(ROOT / where / name, sync.BUILD / "checks" / where / name)
         print("::endgroup::", flush=True)
-        print(f"{where}/{name}: " + (f"OK, {len(firmware) // 1024} KB" if firmware else "FAILED"), flush=True)
-        if not firmware:
+        print(f"{where}/{name}: " + (f"OK, {sum(map(len, pieces.values())) // 1024} KB" if pieces else "FAILED"), flush=True)
+        if not pieces:
             bad.append(f"{where}/{name}")
 sys.exit("Doesn't compile: " + ", ".join(bad) if bad else 0)

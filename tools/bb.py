@@ -221,9 +221,9 @@ def new(name):
 
 
 def compile_project(folder, out):
-    """Compile a sketch folder. Returns the finished firmware (without the blank padding), or None."""
+    """Compile a sketch folder. Returns the finished firmware in pieces, or None."""
     out.mkdir(parents=True, exist_ok=True)
-    for old in out.glob("*.bin"):
+    for old in [*out.glob("*.bin"), *out.glob("parts/*.bin")]:
         old.unlink()
     r = run([cli(), "compile", "--fqbn", versions.FQBN, "--library", ROOT / "lib" / "BotBench",
              "--export-binaries", "--output-dir", out, folder])
@@ -232,9 +232,11 @@ def compile_project(folder, out):
     merged = sorted(out.glob("*.merged.bin"))
     if not merged:
         sys.exit("Build worked but no merged .bin was made. Check the ESP32 core version.")
-    firmware = sync.trim(merged[0].read_bytes())
-    (out / "firmware.bin").write_bytes(firmware)
-    return firmware
+    pieces = sync.split(merged[0].read_bytes())
+    (out / "parts").mkdir(exist_ok=True)
+    for name, data in pieces.items():
+        (out / "parts" / name).write_bytes(data)
+    return pieces
 
 
 def build(name, message=None):

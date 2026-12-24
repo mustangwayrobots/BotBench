@@ -11,4 +11,6 @@ code = (sketch / f"{sketch.name}.ino").read_text()
 if "SYNTAXERR" in code or "<<<<" in code:
     print("error: something is wrong")
     sys.exit(1)
-(out / f"{sketch.name}.ino.merged.bin").write_bytes(b"\xe9" + code.encode() + b"\xff" * 50000)
+(out / f"{sketch.name}.ino.merged.bin").write_bytes(
+    b"\xe9bootloader".ljust(0x8000, b"\xff") + b"partitions".ljust(0x6000, b"\xff")
+    + b"boot_app0".ljust(0x2000, b"\xff") + b"\xe9" + code.encode() + b"\xff" * 50000)

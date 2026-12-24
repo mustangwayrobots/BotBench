@@ -54,7 +54,7 @@ class Copy(unittest.TestCase):
 
     def sh(self, *cmd, cwd=None, check=True, env=None):
         r = subprocess.run([str(c) for c in cmd], cwd=cwd or self.copy, env={**self.env, **(env or {})},
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, errors="replace")
         if check and r.returncode:
             self.fail(f"{cmd} failed:\n{r.stdout}{r.stderr}")
         return r.stdout.strip()
@@ -124,9 +124,17 @@ class Saving(Copy):
                               r"https://mustangwayrobots\.github\.io/BotBench/\?u=sam&b=[0-9a-f]{40}")
         item = self.page()[0]
         self.assertEqual((item["project"], item["message"]), ("demo", "First try"))
-        self.assertLess(item["bytes"], 9000, "the blank padding is left out")
-        self.assertEqual(item["bytes"] % 4096, 0)
-        self.assertIsNotNone(self.on_github(item["manifest"], "gh-pages"))
+        self.assertEqual(item["bytes"], 4 * 4096, "the blank padding is left out")
+        manifest = json.loads(self.on_github(item["manifest"], "gh-pages"))
+        self.assertTrue(manifest["botbench_keep_saved"])
+        folder, end = f"firmware/{item['id']}", 0
+        for part, start in zip(manifest["builds"][0]["parts"], (0, 0x8000, 0xe000, 0x10000), strict=True):
+            self.assertEqual(part["offset"], start)
+            self.assertGreaterEqual(start, end, "pieces don't overlap")
+            end = start + int(self.sh("git", "--git-dir", self.github, "cat-file", "-s",
+                                      f"gh-pages:{folder}/{part['path']}"))
+            self.assertFalse(start < 0xe000 and end > 0x9000, "the saved-settings area is left alone")
+        self.assertIn("demo started", self.sh("git", "--git-dir", self.github, "show", f"gh-pages:{folder}/app.bin"))
         self.sh("git", "cat-file", "-e", f"{item['commit']}:projects/demo/demo.ino")
         self.assertIn("demo started", self.on_github("projects/demo/demo.ino"))
 
@@ -315,7 +323,7 @@ class Managing(Copy):
         self.bb("firmware", "remove", "hello", ok=False)
         self.assertIn("Removed 2", self.bb("firmware", "remove", "demo"))
         self.assertEqual(self.page(), [])
-        self.assertNotIn("firmware.bin", self.sh("git", "--git-dir", self.github, "ls-tree", "-r", "--name-only", "gh-pages"))
+        self.assertNotIn("app.bin", self.sh("git", "--git-dir", self.github, "ls-tree", "-r", "--name-only", "gh-pages"))
         self.assertIn("taken off", self.bb("status"))
         self.ci("pick")
         self.assertNotIn("demo", (self.copy / "build/ci.json").read_text(), "removed firmware isn't built again")

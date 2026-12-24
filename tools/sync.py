@@ -443,13 +443,33 @@ def edit_pages(change, message, env=None):
     raise NotSent("the firmware page is busy")
 
 
-def trim(firmware):
-    """The build pads every firmware file to 8 MB with blank (0xFF) bytes. Leave those out."""
-    data = firmware.rstrip(b"\xff")
-    return data + b"\xff" * (-len(data) % 4096)
+# The pieces of a finished firmware, and where each one goes in the ESP32's memory (from the
+# default_8MB partition table). The gap from 0x9000 to 0xe000 is where a project keeps saved
+# things such as a high score. No piece covers it, so those survive an install.
+PARTS = [("bootloader.bin", 0x0, 0x8000), ("partitions.bin", 0x8000, 0x9000),
+         ("boot_app0.bin", 0xe000, 0x10000), ("app.bin", 0x10000, None)]
 
 
-def add_firmware(pages, project, firmware, tree, commit_id, message, now=None):
+def split(merged):
+    """Cut the 8 MB file the build makes into its pieces, without the blank (0xFF) padding."""
+    if merged[0x9000:0xe000].strip(b"\xff"):
+        raise ValueError("the firmware has something in the saved-settings area")
+    pieces = {}
+    for name, start, end in PARTS:
+        data = merged[start:end].rstrip(b"\xff")
+        pieces[name] = data + b"\xff" * (-len(data) % 4096)
+        if not data:
+            raise ValueError(f"the firmware has no {name}")
+    return pieces
+
+
+def read_pieces(folder):
+    """The pieces the last build of this project left in its build folder, or None."""
+    files = {name: folder / "parts" / name for name, _, _ in PARTS}
+    return {n: f.read_bytes() for n, f in files.items()} if all(f.exists() for f in files.values()) else None
+
+
+def add_firmware(pages, project, pieces, tree, commit_id, message, now=None):
     now = now or datetime.now(timezone.utc)
     items = pages.json("firmware/list.json", [])
     base = fw_id = now.strftime("%Y%m%d-%H%M%S") + "-" + project
@@ -460,22 +480,28 @@ def add_firmware(pages, project, firmware, tree, commit_id, message, now=None):
     items.insert(0, {
         "id": fw_id, "project": project, "built": now.isoformat(timespec="seconds"),
         "message": (lines[0] if lines else project)[:120], "commit": commit_id[:7],
-        "manifest": f"firmware/{fw_id}/manifest.json", "bytes": len(firmware),
+        "manifest": f"firmware/{fw_id}/manifest.json", "bytes": sum(map(len, pieces.values())),
     })
     items.sort(key=lambda i: i["built"], reverse=True)
-    pages.write(f"firmware/{fw_id}/firmware.bin", firmware)
-    pages.write_json(f"firmware/{fw_id}/manifest.json", manifest(project, now))
+    write_firmware(pages, f"firmware/{fw_id}", project, pieces, now)
     pages.write_json("firmware/list.json", items)
     mark_built(pages, project, tree, True)
 
 
-def manifest(project, now):
-    return {
+def write_firmware(pages, folder, project, pieces, now):
+    """The pieces, and the manifest that tells the firmware page's installer where they go."""
+    for name, data in pieces.items():
+        pages.write(f"{folder}/{name}", data)
+    pages.write_json(f"{folder}/manifest.json", {
         "name": f"BotBench: {project}",
         "version": now.strftime("%Y-%m-%d %H:%M UTC"),
         "new_install_prompt_erase": False,
-        "builds": [{"chipFamily": "ESP32-S3", "parts": [{"path": "firmware.bin", "offset": 0}]}],
-    }
+        # Read by the change noted at the top of site/assets/esp-web-tools/install-dialog-*.js:
+        # don't wipe the whole board first. Older builds don't say this and still wipe it.
+        "botbench_keep_saved": True,
+        "builds": [{"chipFamily": "ESP32-S3",
+                    "parts": [{"path": name, "offset": start} for name, start, _ in PARTS]}],
+    })
 
 
 def mark_built(pages, project, tree, ok):
@@ -487,13 +513,13 @@ def mark_built(pages, project, tree, ok):
 def publish(built, message):
     """Put firmware this computer just built on the page. If that fails, return "":
     GitHub's backup build does it after the push."""
-    ready = [(b["project"], b["tree"], BUILD / b["project"] / "firmware.bin") for b in built]
-    ready = [r for r in ready if r[2].exists()]
+    ready = [(b["project"], b["tree"], read_pieces(BUILD / b["project"])) for b in built]
+    ready = [r for r in ready if r[2]]
     head = rev("HEAD")
 
     def change(pages):
-        for project, tree, path in ready:
-            add_firmware(pages, project, path.read_bytes(), tree, head, message)
+        for project, tree, pieces in ready:
+            add_firmware(pages, project, pieces, tree, head, message)
 
     try:
         return edit_pages(change, "Firmware: " + ", ".join(r[0] for r in ready)) if ready else ""
