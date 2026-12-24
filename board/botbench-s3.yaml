@@ -18,7 +18,7 @@ buses:
   uart_radar: { esp_rx: 16, esp_tx: 43, baud: 115200 }   # baud to verify on hardware
 modules:
   servo:     { ref: U2,  part: SG90, pin: 12, range_deg: [0, 180], library: ESP32Servo, needs: motor_power }
-  stepper:   { ref: SK1, part: 28BYJ-48 + ULN2003, pins: { in1: 9, in2: 46, in3: 3, in4: 8 }, half_steps_per_rev: 4096, library: AccelStepper, needs: motor_power }
+  stepper:   { ref: SK1, part: 28BYJ-48 + ULN2003, pins: { in1: 9, in2: 46, in3: 3, in4: 8 }, steps_per_rev: 4096, mode: HALF4WIRE, library: AccelStepper, needs: motor_power }
   motor:     { ref: U13, part: TT motor + DRV8833, pins: { in1: 21, in2: 47 }, note: "analogWrite both inputs: speed on one, 0 on the other", needs: motor_power }
   oled:      { ref: U12, part: 1.3in SH1106 128x64, bus: i2c, library: U8g2 }
   imu:       { ref: U18, part: MPU6050, bus: i2c, library: Adafruit MPU6050 }
