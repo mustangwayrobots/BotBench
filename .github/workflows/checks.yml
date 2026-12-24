@@ -1,0 +1,57 @@
+# Tries every change to the club's repo before students get it: the bb tool, the firmware page, and a
+# real build of one small project per module. Runs only in the club's repo, not in students' copies.
+name: Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+    paths: ["tools/**", "site/**", "lib/**", "board/**", "demos/**", "tests/**", "AGENTS.md", ".github/workflows/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tools:
+    name: bb tool and pin names
+    if: github.repository == 'mustangwayrobots/BotBench'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 -m unittest discover -s tests -v
+
+  page:
+    name: Firmware page
+    if: github.repository == 'mustangwayrobots/BotBench'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm install --no-save --prefix "$RUNNER_TEMP/pw" playwright@1.63.0
+      - run: npx --prefix "$RUNNER_TEMP/pw" playwright install --with-deps --only-shell chromium
+      - run: NODE_PATH="$RUNNER_TEMP/pw/node_modules" node tests/page.test.js
+
+  firmware:
+    name: Every module compiles
+    if: github.repository == 'mustangwayrobots/BotBench'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - id: tools
+        run: echo "key=$(python3 tools/bb.py signature)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.botbench
+            ~/.arduino15
+            ~/Arduino/libraries
+          key: botbench-${{ runner.os }}-${{ steps.tools.outputs.key }}
+      - run: bash .devcontainer/setup.sh
+      - run: python3 tests/build_modules.py

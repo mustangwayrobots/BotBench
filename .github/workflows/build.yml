@@ -1,21 +1,23 @@
-# Builds the firmware for every project that changed, and adds it to the
-# firmware page (GitHub Pages, gh-pages branch). Students never edit this file.
+# GitHub's backup build. A codespace puts its own firmware on the firmware page, so this usually finds
+# nothing to build. It builds projects changed any other way (on github.com, or by a codespace that
+# couldn't reach the page). Students never edit this file. The work itself is in tools/ci.py.
 name: Build firmware
 
 on:
   push:
     branches: [main]
-    paths: ["projects/**", "lib/**", "site/**", "tools/**", ".github/workflows/build.yml"]
+    paths: ["projects/**", "demos/**", "site/**", "tools/**", ".github/workflows/build.yml"]
   workflow_dispatch:
     inputs:
       project:
-        description: "Project folder to build, or 'all'"
+        description: "Project folder to build again, or 'all'"
         default: all
 
 permissions:
   contents: write
-  pages: write
 
+# One at a time. GitHub drops a waiting run when a newer one arrives, which is fine here:
+# the newer one builds every project that has no firmware yet, not only the latest change.
 concurrency:
   group: firmware-site
   cancel-in-progress: false
@@ -23,111 +25,37 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
-      - name: Check the AI instruction files match
-        run: cmp AGENTS.md .github/copilot-instructions.md || { echo "::warning::.github/copilot-instructions.md is not the same as AGENTS.md"; }
-
-      - name: Work out which projects to build
+      - name: Work out what to build
         id: pick
         env:
-          BEFORE: ${{ github.event.before }}
           WANT: ${{ inputs.project }}
         run: |
-          all=$(python3 tools/bb.py list | tr '\n' ' ')
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "$WANT" = "all" ]; then list="$all"; else list="$WANT"; fi
-          elif [ -z "$BEFORE" ] || ! git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then
-            list="$all"   # first push: build everything
-          else
-            changed=$(git diff --name-only "$BEFORE" "$GITHUB_SHA" -- projects/ | cut -d/ -f2 | sort -u)
-            list=""
-            for p in $changed; do case " $all " in *" $p "*) list="$list $p";; esac; done
-          fi
-          list=$(echo $list)
-          echo "Projects to build: ${list:-none}"
-          echo "list=$list" >> "$GITHUB_OUTPUT"
+          python3 tools/ci.py pick "$WANT"
+          echo "tools=$(python3 tools/bb.py signature)" >> "$GITHUB_OUTPUT"
 
-      - uses: arduino/setup-arduino-cli@v2
+      - name: Restore the ESP32 tools
         if: steps.pick.outputs.list != ''
-
-      - name: Restore the ESP32 tools from cache
-        if: steps.pick.outputs.list != ''
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
+            ~/.botbench
             ~/.arduino15
             ~/Arduino/libraries
-          key: arduino-${{ hashFiles('tools/bb.py') }}
+          key: botbench-${{ runner.os }}-${{ steps.pick.outputs.tools }}
 
-      - name: Install the ESP32 core and libraries
+      - name: Install the ESP32 tools and libraries
         if: steps.pick.outputs.list != ''
         run: python3 tools/bb.py setup
 
       - name: Build
-        id: build
         if: steps.pick.outputs.list != ''
-        run: |
-          ok=""; bad=""
-          for p in ${{ steps.pick.outputs.list }}; do
-            echo "::group::Build $p"
-            if python3 tools/bb.py build "$p"; then ok="$ok $p"; else bad="$bad $p"; fi
-            echo "::endgroup::"
-          done
-          echo "ok=$(echo $ok)" >> "$GITHUB_OUTPUT"
-          echo "bad=$(echo $bad)" >> "$GITHUB_OUTPUT"
+        run: python3 tools/ci.py build
 
-      - name: Add the firmware to the firmware page
-        env:
-          MSG: ${{ github.event.head_commit.message || 'Built by hand' }}
-        run: |
-          git config user.name "BotBench builder"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
-            git fetch -q origin gh-pages
-            git worktree add -q pages origin/gh-pages
-            git -C pages checkout -q -B gh-pages
-          else
-            git worktree add -q --detach pages
-            git -C pages checkout -q --orphan gh-pages
-            git -C pages rm -rq --cached . && find pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
-          fi
-          cp -r site/. pages/
-          touch pages/.nojekyll
-          mkdir -p pages/firmware
-          [ -f pages/firmware/list.json ] || echo "[]" > pages/firmware/list.json
-          for p in ${{ steps.build.outputs.ok }}; do
-            python3 tools/publish_firmware.py pages "$p" "build/$p" "$GITHUB_SHA" "$MSG"
-          done
-          cd pages
-          git add -A
-          if git diff --cached --quiet; then echo "Firmware page already up to date"; exit 0; fi
-          git commit -q -m "Firmware: ${{ steps.build.outputs.ok || 'page update' }}"
-          git push -q origin gh-pages
-
-      - name: Turn on GitHub Pages if it is off
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh api "repos/$GITHUB_REPOSITORY/pages" >/dev/null 2>&1; then exit 0; fi
-          gh api -X POST "repos/$GITHUB_REPOSITORY/pages" -f "source[branch]=gh-pages" -f "source[path]=/" >/dev/null \
-            && echo "GitHub Pages turned on." \
-            || echo "::warning::Turn on GitHub Pages once: Settings > Pages > Branch: gh-pages > Save."
-
-      - name: Summary
-        if: always()
-        run: |
-          owner=$(echo "${GITHUB_REPOSITORY%%/*}" | tr 'A-Z' 'a-z'); repo="${GITHUB_REPOSITORY#*/}"
-          {
-            echo "## Firmware build"
-            [ -n "${{ steps.build.outputs.ok }}" ] && echo "Built: **${{ steps.build.outputs.ok }}**"
-            [ -n "${{ steps.build.outputs.bad }}" ] && echo "Failed: **${{ steps.build.outputs.bad }}**. Ask the AI to fix the build."
-            echo ""
-            if [ "$(echo "$repo" | tr 'A-Z' 'a-z')" = "botbench" ]; then q=""; else q="&r=$repo"; fi
-            echo "Your firmware page: https://mustangwayrobots.github.io/BotBench/?u=$owner$q"
-          } >> "$GITHUB_STEP_SUMMARY"
-          [ -z "${{ steps.build.outputs.bad }}" ]
+      - name: Update the firmware page
+        run: python3 tools/ci.py publish
