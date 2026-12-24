@@ -138,7 +138,13 @@ This matches board layout v23 (December 2026).
 | Red (5 V) | RED 5V |
 | Brown (ground) | BRN GND |
 
-**The TT motor sits on top of the board.** Solder its two wires in from the top, at the two holes near the motor's metal tabs. They can go either way round. If the motor turns the wrong way, swap them.
+**The TT motor sits on top of the board.** Its two wires are soldered in from the top, where the front says **SOLDER MOTOR WIRES**, near the motor's metal tabs.
+
+1. Use 22 to 24 AWG stranded wire. Start with pieces 30 to 35 mm long, and tin the ends (coat them with a little solder).
+2. Solder the wires to the motor and the board. They can go either way round. If the motor turns the wrong way, swap them.
+3. Hold the wires down with a zip tie, 2.5 mm wide, through the two 3 mm holes beside them. Then a tug on the wires can't pull the motor's tabs off.
+
+Fit the zip tie **before the board goes in its case**. Threading it from below is hard afterwards.
 
 **Two solder jumpers.** Each has a middle pad and two sides. Join the middle to **one side only**. Joining both can short things together.
 
