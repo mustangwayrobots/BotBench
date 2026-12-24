@@ -8,8 +8,26 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;700;800;900&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/mwr.css">
-<!-- ESP Web Tools 10.5.2, copied here so school web filters that block unpkg.com don't stop flashing (Apache-2.0, see assets/esp-web-tools/LICENSE) -->
+<!-- ESP Web Tools 10.5.2, copied here so school web filters that block unpkg.com don't stop flashing (Apache-2.0, see
+     assets/esp-web-tools/LICENSE). One change: the help in no-port-picked-*.js is written for BotBench. -->
 <script type="module" src="assets/esp-web-tools/install-button.js"></script>
+<style>
+  /* Everything needed to flash fits on a Chromebook screen: small header after the first visit, button first. */
+  body.known .topbar { margin-bottom: 1rem; }
+  body.known header { margin-bottom: 1.1rem; }
+  body.known .bolt, body.known .subtitle { display: none; }
+  body.known h1 { font-size: clamp(1.2rem, 4vw, 1.6rem); margin-bottom: .3rem; }
+  .chosen { font-size: 1.35rem; font-weight: 700; overflow-wrap: anywhere; }
+  .chosen + p { color: var(--muted); overflow-wrap: anywhere; }
+  .go { margin: 1.1rem 0 .4rem; }
+  .how-to { padding-left: 1.2rem; display: grid; gap: .35rem; margin-top: 1rem; color: var(--muted); font-size: .94rem; }
+  .more { margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--border); }
+  #whouser { flex: 1; min-width: 12rem; padding: .8rem 1rem; background: var(--bg-2); color: var(--text); border: 1px solid var(--border-2); border-radius: 10px; font: 500 1rem 'Inter', sans-serif; }
+  #whouser:focus-visible { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(56,189,248,.2); }
+  #whouser[aria-invalid="true"] { border-color: var(--bad); }
+  #whoproblem { color: #fecaca; font-size: .92rem; margin-top: .7rem; }
+  a:focus-visible, button:focus-visible, summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+</style>
 </head>
 <body>
   <nav class="topbar">
@@ -20,90 +38,83 @@
   </nav>
 
   <header>
-    <div class="bolt"><svg viewBox="0 0 24 24"><path fill="#38bdf8" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>
+    <div class="bolt"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#38bdf8" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>
     <div class="eyebrow">BotBench S3 · Firmware</div>
     <h1 id="title">My BotBench</h1>
-    <p class="subtitle">Everything you've built, newest first. Pick one and put it on your board straight from Chrome.</p>
-    <p class="small" id="notyou" hidden style="margin-top:.6rem">Not you? <a href="#" id="switch">Change username</a></p>
+    <p class="subtitle" id="subtitle">Everything you've built, ready to put on your board straight from Chrome.</p>
+    <p class="small" id="notyou" hidden>Not you? <a href="#" id="switch">Change username</a></p>
   </header>
 
   <div class="notice bad" id="nobrowser" hidden>
     <b>This browser can't talk to the board.</b> Open this page in <b>Chrome</b> or <b>Edge</b> (a Chromebook is fine). Safari and Firefox don't work.
   </div>
-  <div class="notice warn" id="loaderror" hidden></div>
-  <div class="notice ok" id="arrived" hidden></div>
+  <!-- One message at a time, read out by screen readers. show() below fills it in. -->
+  <div class="notice" id="notice" role="status" hidden></div>
 
-  <main class="card" id="who" hidden>
+  <main>
+  <section class="card" id="who" hidden>
     <div class="card-pad">
       <div class="kicker">Whose firmware?</div>
-      <h2 class="title">Type your GitHub username</h2>
+      <h2 class="title"><label for="whouser">Type your GitHub username</label></h2>
       <p class="muted">This page shows the firmware from your own copy of BotBench. It remembers you next time.</p>
-      <form id="whoform" class="btn-row" style="align-items:stretch">
-        <input id="whouser" placeholder="sam-builds-bots" autocomplete="off" spellcheck="false"
-          style="flex:1;min-width:12rem;padding:.8rem 1rem;background:var(--bg-2);color:var(--text);border:1px solid var(--border-2);border-radius:10px;font:500 1rem 'Inter',sans-serif">
+      <form id="whoform" class="btn-row" style="align-items:stretch" novalidate>
+        <input id="whouser" placeholder="sam-builds-bots" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="whoproblem">
         <button class="btn btn-primary" type="submit">Show my firmware</button>
       </form>
+      <p id="whoproblem" role="alert" hidden></p>
+      <p class="small" style="margin-top:1rem">No username yet? <a href="?demo">Try a ready-made demo</a> on your board first.</p>
     </div>
-  </main>
+  </section>
 
-  <main class="card" id="empty" hidden>
+  <section class="card" id="empty" hidden>
     <div class="card-pad">
-      <div class="kicker">Nothing here yet</div>
-      <h2 class="title">No firmware yet</h2>
-      <p class="muted">Ask the AI to make something for your board. When it says it's done, it shows up here about 2 minutes later. <b>This page keeps checking by itself</b>, so you can leave it open.</p>
-      <div class="btn-row"><button class="btn btn-primary" onclick="load(false)">Check again</button>
+      <h2 class="title" id="emptytitle"></h2>
+      <p class="muted" id="emptytext"></p>
+      <div class="btn-row"><button class="btn btn-primary" data-refresh>Check again</button>
         <a class="btn btn-ghost" id="guidebtn" href="start/">Open the guide</a></div>
     </div>
-  </main>
+  </section>
 
-  <main class="card" id="picker" hidden>
-    <div class="build-strip">
-      <span><i class="dot"></i>Newest <b id="s-newest">-</b></span>
-      <span>Builds <b id="s-count">0</b></span>
-      <span>Projects <b id="s-projects">0</b></span>
-    </div>
-    <div class="steps">
-      <section class="step">
-        <div class="step-num">1</div>
-        <div>
-          <h2>Pick your firmware</h2>
-          <p>The newest build is at the top. To show your teacher older work, pick a project and look back through its builds.</p>
+  <section class="card" id="picker" hidden>
+    <div class="card-pad">
+      <div class="kicker" id="which">Newest build</div>
+      <h2 class="chosen" id="d-project"></h2>
+      <p><span id="d-msg"></span> <span class="small" id="d-built"></span></p>
+
+      <div id="demopick" hidden>
+        <label class="field" for="demo">Pick a demo</label>
+        <div class="select-wrap"><select id="demo"></select></div>
+      </div>
+
+      <div class="go">
+        <esp-web-install-button id="installer">
+          <button slot="activate" class="flash-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="#031120" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Put it on my board</button>
+          <span slot="unsupported" class="muted"><b>Use Chrome or Edge to install.</b></span>
+          <span slot="not-allowed" class="muted"><b>This page must be opened over https.</b></span>
+        </esp-web-install-button>
+      </div>
+
+      <ol class="how-to">
+        <li>First plug the USB cable into the socket marked <b>USB</b> on the ESP32, not <b>CHARGE</b>.</li>
+        <li>Click <b>Put it on my board</b>, pick the port (it often says <i>USB JTAG/serial</i> or <i>ESP32-S3</i>) and click <b>Connect</b>.</li>
+        <li>Click <b>Install</b> and wait about 30 seconds. Don't unplug it.</li>
+      </ol>
+      <p class="small" style="margin-top:.8rem">The same pop-up has <b>Logs &amp; Console</b>. It shows what the board prints, which you can copy back to the AI.</p>
+
+      <details class="help more" id="older">
+        <summary>Older builds and other projects</summary>
+        <div class="body">
+          <p>Every build is kept, so you can show older work or go back to it.</p>
           <label class="field" for="project">Project</label>
           <div class="select-wrap"><select id="project"></select></div>
-          <label class="field" for="fw">Build</label>
+          <label class="field" for="fw">Build (<span id="s-count">0</span>)</label>
           <div class="select-wrap"><select id="fw"></select></div>
-          <dl class="detail-grid">
-            <dt>Project</dt><dd id="d-project"></dd>
-            <dt>Built</dt><dd id="d-built"></dd>
-            <dt>What changed</dt><dd id="d-msg"></dd>
-            <dt>Version code</dt><dd><code id="d-commit"></code> <span class="small">tell the AI this code to go back to this version</span></dd>
-          </dl>
+          <p style="margin-top:.9rem">Version code: <code id="d-commit"></code> Tell the AI this code to go back to this version.</p>
         </div>
-      </section>
-      <section class="step">
-        <div class="step-num">2</div>
-        <div>
-          <h2>Plug it in</h2>
-          <p>Connect your BotBench to this computer with a USB cable that carries <i>data</i> (some cables only charge).</p>
-        </div>
-      </section>
-      <section class="step">
-        <div class="step-num">3</div>
-        <div>
-          <h2>Install</h2>
-          <p>Click the button, pick the port in the pop-up (it often says <i>USB JTAG/serial</i> or <i>ESP32-S3</i>), click <b>Connect</b>, then <b>Install</b>. It takes about 30 seconds. Don't unplug it.</p>
-          <div style="margin-top:1rem">
-            <esp-web-install-button id="installer">
-              <button slot="activate" class="flash-btn">
-                <svg width="16" height="16" viewBox="0 0 24 24"><path fill="#031120" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>Put it on my board</button>
-              <span slot="unsupported" class="muted"><b>Use Chrome or Edge to install.</b></span>
-              <span slot="not-allowed" class="muted"><b>This page must be opened over https.</b></span>
-            </esp-web-install-button>
-          </div>
-          <p class="small" style="margin-top:.8rem">The same pop-up has <b>Logs &amp; Console</b>: it shows what the board prints, which you can copy back to the AI.</p>
-        </div>
-      </section>
+      </details>
     </div>
+  </section>
   </main>
 
   <section class="card">
@@ -112,12 +123,13 @@
         <summary>Stuck? Board not found or install stops</summary>
         <div class="body">
           <ol>
-            <li>Hold down the <b>BOOT</b> button on the ESP32.</li>
-            <li>While holding it, press and let go of <b>RESET</b> (also called EN or RST).</li>
-            <li>Let go of BOOT, then click <b>Put it on my board</b> again.</li>
-            <li>When it finishes, press <b>RESET</b> once so the new firmware starts.</li>
+            <li>Check the socket: the one marked <b>USB</b> on the ESP32, not <b>CHARGE</b>.</li>
+            <li>Try another USB cable. Some only charge.</li>
+            <li>Unplug the board. Hold down <b>Button 1</b> while you plug it back in, then let go.</li>
+            <li>Click <b>Put it on my board</b> again. When it finishes, press <b>RESET</b> once.</li>
           </ol>
-          <p>Still stuck? Try another USB cable, or ask a club helper. New builds take about 2 minutes to appear: <a href="#" onclick="load(false);return false">refresh the list</a>.</p>
+          <p><b>It installed, but the ring stays dark or nothing moves?</b> The LED ring, servo, stepper and motor need the battery and the <b>MOTOR POWER</b> switch turned on.</p>
+          <p style="margin-top:.6rem"><b>Your newest build isn't here?</b> <a href="#" data-refresh>Check again</a>. Still missing? Tell the AI "my firmware didn't show up".</p>
         </div>
       </details>
     </div>
@@ -125,32 +137,42 @@
 
   <footer>
     <div>BotBench S3 · made by <a href="https://mustangwayrobots.github.io/">Mustang Way Robots</a></div>
-    <div><a id="footguide" href="start/">Student guide</a> · <a id="footcode" href="https://github.com/">My code on GitHub</a></div>
+    <div><a href="?demo">Demos</a> · <a id="footguide" href="start/">Student guide</a> · <a id="footcode" href="https://github.com/">My code on GitHub</a></div>
   </footer>
 
 <script>
   const $ = (id) => document.getElementById(id);
-  let items = [];
 
   // The club's template repo. Its site hosts the one student guide; every student copy links to it.
-  // Change this one line if the template moves (e.g. to mustangwayrobots).
+  // Change this one line if the template moves.
   const TEMPLATE = { owner: "mustangwayrobots", repo: "BotBench" };
-  const GUIDE = "https://" + TEMPLATE.owner.toLowerCase() + ".github.io/" + TEMPLATE.repo + "/start/";
+  const CLUB_HOST = TEMPLATE.owner.toLowerCase() + ".github.io";
+  const GUIDE = "https://" + CLUB_HOST + "/" + TEMPLATE.repo + "/start/";
   for (const id of ["guidelink", "guidebtn", "footguide"]) $(id).href = GUIDE;
 
   // Where the firmware lives.
   // On the club site, firmware is read straight from the student's own copy (gh-pages branch),
   // so students never have to turn on GitHub Pages: .../BotBench/?u=<username>.
+  // Links from the AI also carry &b=<page version>, which shows the newest build at once.
   // On a student's own github.io site (if they turned Pages on), it's read from that site.
-  const CLUB_HOST = TEMPLATE.owner.toLowerCase() + ".github.io";
+  // ?demo shows the club's ready-made demos from this site, with no username.
   const params = new URLSearchParams(location.search);
+  const DEMO = params.has("demo");
+  const CLUB = location.hostname === CLUB_HOST;
   const store = {
     get(k) { try { return localStorage.getItem("bb-" + k) || ""; } catch (e) { return ""; } },
     set(k, v) { try { localStorage.setItem("bb-" + k, v); } catch (e) {} }
   };
-  const okName = (u) => /^[A-Za-z0-9-]{1,39}$/.test(u);
-  let BASE = "";   // prefix for firmware/list.json and manifests; "" = this site
-  let owner = "", repo = "";
+  const okName = (u) => /^[A-Za-z0-9](?:[A-Za-z0-9-]{0,37}[A-Za-z0-9])?$/.test(u);
+  const okRepo = (r) => /^[A-Za-z0-9._-]{1,100}$/.test(r) && !/^\.+$/.test(r);
+  const RAW = "https://raw.githubusercontent.com/";
+  let owner = "", repo = "", version = "gh-pages";
+  let items = [];
+  let known = null;        // build ids seen so far, to spot a new one
+  let lastCheck = 0;
+
+  const remote = () => CLUB && !DEMO;
+  const base = () => remote() ? RAW + owner + "/" + repo + "/" + version + "/" : "";
 
   function setOwner(o, r) {
     owner = o; repo = r;
@@ -161,156 +183,212 @@
   }
 
   (function () {
-    const host = location.hostname;
-    if (host === CLUB_HOST) {
-      let u = (params.get("u") || store.get("user") || "").trim().replace(/^@/, "");
-      if (!okName(u)) u = "";
-      if (u) {
-        store.set("user", u);
-        setOwner(u, params.get("r") || "botbench");
-        BASE = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/gh-pages/";
-        $("notyou").hidden = false;
-      }
-    } else if (host.endsWith(".github.io")) {
-      setOwner(host.replace(".github.io", ""), location.pathname.split("/").filter(Boolean)[0] || "");
-    }
     if (!("serial" in navigator)) $("nobrowser").hidden = false;
+    if (DEMO) {
+      $("title").textContent = "Try a demo";
+      $("subtitle").textContent = "Ready-made projects for your board. No account needed.";
+      document.title = "BotBench | Demos";
+      $("older").hidden = true; $("demopick").hidden = false;
+    } else if (CLUB) {
+      const asked = (params.get("u") || "").trim().replace(/^@/, "");
+      const u = okName(asked) ? asked : store.get("user");
+      const r = params.get("r") || (okName(asked) ? "" : store.get("repo")) || "botbench";
+      if (okName(u)) {
+        setOwner(u, okRepo(r) ? r : "botbench");
+        store.set("user", owner); store.set("repo", repo);
+        $("notyou").hidden = false;
+        // Keep the address clean, so a bookmark never asks for an old page version.
+        const b = params.get("b") || "";
+        if (/^[0-9a-f]{40}$/.test(b)) version = b;
+        if (params.has("b")) { params.delete("b"); history.replaceState(null, "", "?" + params); }
+      }
+    } else if (location.hostname.endsWith(".github.io")) {
+      setOwner(location.hostname.replace(".github.io", ""), location.pathname.split("/").filter(Boolean)[0] || "");
+    }
+    if (store.get("seen") || DEMO) document.body.classList.add("known");
   })();
 
-  // GitHub keeps branch files cached for up to 5 minutes. Asking for the newest commit first
-  // lets new builds show up straight away. If GitHub says no (it allows about 60 asks an hour
-  // per school network), use the branch name and accept the short wait.
-  async function freshBase() {
-    const raw = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/";
-    let ref = "gh-pages";
-    try {
-      const r = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/commits/gh-pages",
-        { headers: { Accept: "application/vnd.github.sha" }, cache: "no-store" });
-      if (r.ok) { const sha = (await r.text()).trim(); if (/^[0-9a-f]{40}$/.test(sha)) ref = sha; }
-    } catch (e) { /* use the branch name */ }
-    BASE = raw + ref + "/";
+  // ---------- choosing whose firmware ----------
+
+  // Accepts a username, @username, a link to the student's copy, or their github.io address.
+  function readName(text) {
+    const t = text.trim();
+    let m = /^(?:https?:\/\/)?(?:www\.)?github\.com\/([^/?#\s]+)(?:\/([^/?#\s]+))?/i.exec(t);
+    if (!m) { const g = /^(?:https?:\/\/)?([A-Za-z0-9-]+)\.github\.io(?:\/([^/?#\s]+))?/i.exec(t); if (g) m = g; }
+    if (!m) m = /^@?([^/\s]+)(?:\/([^/\s]+))?$/.exec(t);
+    if (!m || !okName(m[1])) return null;
+    const r = (m[2] || "").replace(/\.git$/, "");
+    return { user: m[1], repo: okRepo(r) ? r : "botbench" };
   }
 
+  // true, false, or null when GitHub can't be reached. This file is in every copy.
+  async function copyExists(u, r) {
+    try {
+      const a = await fetch(RAW + u + "/" + r + "/main/AGENTS.md", { cache: "no-store" });
+      return a.ok ? true : a.status === 404 ? false : null;
+    } catch (e) { return null; }
+  }
+
+  const noCopy = (u, r) => "GitHub has no public copy called \u201c" + r + "\u201d for \u201c" + u + "\u201d. Check the spelling, and that you did step 3 of the guide (Make your own copy).";
+
+  $("whoform").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const say = (text) => { $("whoproblem").textContent = text; $("whoproblem").hidden = !text; $("whouser").setAttribute("aria-invalid", String(!!text)); if (text) $("whouser").focus(); };
+    const text = $("whouser").value, n = readName(text);
+    if (!text.trim()) return say("Type your GitHub username first.");
+    if (!n) return say(/@.+\./.test(text) ? "That looks like an email address. Type your GitHub username instead, like sam-builds-bots."
+      : "That isn't a GitHub username. It has only letters, numbers and dashes, like sam-builds-bots.");
+    say("");
+    if (await copyExists(n.user, n.repo) === false) return say(noCopy(n.user, n.repo));
+    location.href = location.pathname + "?u=" + encodeURIComponent(n.user) + (n.repo.toLowerCase() === "botbench" ? "" : "&r=" + encodeURIComponent(n.repo));
+  });
   $("switch").addEventListener("click", (e) => {
-    e.preventDefault(); store.set("user", "");
+    e.preventDefault(); store.set("user", ""); store.set("repo", "");
     location.href = location.pathname;
   });
-  $("whoform").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const u = $("whouser").value.trim().replace(/^@/, "");
-    if (okName(u)) location.href = location.pathname + "?u=" + encodeURIComponent(u);
-  });
+
+  // ---------- showing things ----------
+
+  // Shows one part of the page, and at most one message above it.
+  function show(part, kind, text) {
+    for (const id of ["who", "empty", "picker"]) $(id).hidden = id !== part;
+    note(kind, text);
+  }
+  function note(kind, text) {
+    $("notice").className = "notice " + (kind || "");
+    $("notice").textContent = text || "";
+    $("notice").hidden = !text;
+  }
+  function empty(title, text) {
+    $("emptytitle").textContent = title; $("emptytext").textContent = text;
+    show("empty");
+  }
 
   function when(iso) {
     return new Date(iso).toLocaleString(undefined, { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" });
   }
+  function option(value, text) {
+    const o = document.createElement("option"); o.value = value; o.textContent = text; return o;
+  }
 
   function fillFirmware() {
     const proj = $("project").value;
-    const shown = items.filter((i) => proj === "*" || i.project === proj);
-    $("fw").innerHTML = "";
-    for (const i of shown) {
-      const o = document.createElement("option");
-      o.value = i.id;
-      o.textContent = when(i.built) + "  ·  " + i.project + "  ·  " + i.message;
-      $("fw").appendChild(o);
-    }
-    showSelected();
+    $("fw").replaceChildren(...items.filter((i) => proj === "*" || i.project === proj)
+      .map((i) => option(i.id, when(i.built) + "  ·  " + i.project + "  ·  " + i.message)));
+    choose($("fw").value);
   }
 
-  function showSelected() {
-    const i = items.find((x) => x.id === $("fw").value);
+  function choose(id) {
+    const i = items.find((x) => x.id === id);
     if (!i) return;
+    $("fw").value = id; $("demo").value = id;
+    $("which").textContent = DEMO ? "Ready-made demo" : i === items[0] ? "Newest build" : "Older build";
     $("d-project").textContent = i.project;
-    $("d-built").textContent = when(i.built);
     $("d-msg").textContent = i.message;
+    $("d-built").textContent = DEMO ? "" : when(i.built);
     $("d-commit").textContent = i.commit || "-";
-    $("installer").setAttribute("manifest", BASE + i.manifest);
+    $("installer").setAttribute("manifest", base() + i.manifest);
   }
 
-  // Fetch the firmware list. A normal load asks GitHub for the newest commit first (fresh, but
-  // GitHub allows about 60 of those an hour per school network). Background checks use the
-  // branch name, which costs nothing but can be up to 5 minutes behind.
-  async function fetchList(background) {
-    if (!BASE) return fetch("firmware/list.json", { cache: "no-store" });
-    if (!background) await freshBase();
-    const base = background ? "https://raw.githubusercontent.com/" + owner + "/" + repo + "/gh-pages/" : BASE;
-    return fetch(base + "firmware/list.json" + (background ? "?t=" + Date.now() : ""), { cache: "no-store" });
+  // ---------- loading ----------
+
+  // GitHub keeps branch files cached for up to 5 minutes. Asking for the newest page version first
+  // shows new builds straight away. If GitHub says no (it allows about 60 asks an hour per school
+  // network), use the branch name and accept the short wait.
+  async function newestVersion() {
+    try {
+      const r = await fetch("https://api.github.com/repos/" + owner + "/" + repo + "/commits/gh-pages",
+        { headers: { Accept: "application/vnd.github.sha" }, cache: "no-store" });
+      const sha = r.ok ? (await r.text()).trim() : "";
+      if (/^[0-9a-f]{40}$/.test(sha)) return sha;
+    } catch (e) { /* use the branch name */ }
+    return "gh-pages";
   }
 
-  let known = null;        // build ids seen so far, to spot a new one
-  let lastCheck = 0;
+  async function getList(from) {
+    const r = await fetch(from + (DEMO ? "demos" : "firmware") + "/list.json", { cache: "no-store" });
+    if (r.status === 404) return null;
+    if (!r.ok) throw new Error("GitHub answered " + r.status);
+    return r.json();
+  }
 
-  async function load(background) {
-    if (location.hostname === CLUB_HOST && !BASE) {   // club site, but we don't know who yet
-      $("who").hidden = false; $("empty").hidden = true; $("picker").hidden = true;
-      return;
-    }
+  // background = the page checking by itself: it stays silent unless there's something new.
+  async function load(background, first) {
+    if (remote() && !owner) return show("who");
     lastCheck = Date.now();
     let list;
     try {
-      const r = await fetchList(background);
-      if (BASE && r.status === 404) {
-        if (background) return;
-        items = []; known = known || new Set();
-        $("loaderror").innerHTML = "No firmware found for <b></b> yet. Check the username is right, and that your first build has finished (about 2 minutes after you make your copy). This page keeps checking.";
-        $("loaderror").querySelector("b").textContent = owner;
-        $("loaderror").hidden = false;
-        $("empty").hidden = true; $("picker").hidden = true;
-        return;
+      if (remote() && !background && !(first && version !== "gh-pages")) version = await newestVersion();
+      list = await getList(background && remote() ? RAW + owner + "/" + repo + "/gh-pages/" : base());
+      if (!list && first && remote() && version !== "gh-pages") {   // an old or mistyped link
+        version = await newestVersion();
+        list = await getList(base());
       }
-      if (!r.ok) throw new Error("HTTP " + r.status);
-      list = await r.json();
+      if (background && list && list.some((i) => !known.has(i.id)) && remote()) {
+        version = await newestVersion();      // the new build isn't in the version loaded earlier
+        list = await getList(base()) || list;
+      }
     } catch (e) {
-      if (background) return;          // try again on the next check
-      list = [];
-      $("loaderror").textContent = "Couldn't load your firmware list (" + e.message + "). Try again in a minute.";
-      $("loaderror").hidden = false;
+      if (background) return;                 // try again on the next check
+      known = known || new Set();
+      if (items.length) return note("warn", "Couldn't check for new builds. That's a connection problem. The builds below still work.");
+      empty("Can't reach your firmware list", "This is a connection problem (" + e.message + "). Your work isn't lost, and there's no need to ask the AI again. Click Check again in a minute, or ask a club helper.");
+      return;
     }
-    if (!background) $("loaderror").hidden = true;
-    list.sort((a, b) => (a.built < b.built ? 1 : -1));
+    if (!list || !list.length) {
+      if (background) return;
+      known = known || new Set();
+      if (DEMO) return empty("No demos yet", "The club hasn't put any demos here yet.");
+      if (!list && remote() && await copyExists(owner, repo) === false) return empty("No copy found", noCopy(owner, repo));
+      return empty("No firmware yet", "Ask the AI to make something for your board. When it says SAVED, it shows up here. If you just made your copy, the first build takes about 3 minutes. This page keeps checking by itself.");
+    }
+
+    if (!DEMO) list.sort((a, b) => (a.built < b.built ? 1 : -1));
     const fresh = known ? list.filter((i) => !known.has(i.id)) : [];
-    if (background && !fresh.length) return;          // nothing new: leave the page alone
+    if (background && !fresh.length) return;
     items = list;
     known = new Set(items.map((i) => i.id));
 
-    $("empty").hidden = items.length > 0;
-    $("picker").hidden = items.length === 0;
-    if (!items.length) return;
-
     const projects = [...new Set(items.map((i) => i.project))].sort();
-    $("s-newest").textContent = when(items[0].built);
-    $("s-count").textContent = items.length;
-    $("s-projects").textContent = projects.length;
-
-    const keep = fresh.length ? "*" : ($("project").value || "*");
-    $("project").innerHTML = "";
-    const all = document.createElement("option"); all.value = "*"; all.textContent = "All projects"; $("project").appendChild(all);
-    for (const p of projects) { const o = document.createElement("option"); o.value = p; o.textContent = p; $("project").appendChild(o); }
+    const keep = fresh.length ? "*" : $("project").value;
+    $("project").replaceChildren(option("*", "All projects"), ...projects.map((p) => option(p, p)));
     $("project").value = projects.includes(keep) ? keep : "*";
+    $("demo").replaceChildren(...items.map((i) => option(i.id, i.project + "  ·  " + i.message)));
+    $("s-count").textContent = items.length;
     fillFirmware();
+    if (DEMO) choose(items[0].id);
+    show("picker");
+    store.set("seen", "1");
 
-    // Say so when a new build arrives while the page is open, and pick it.
     if (fresh.length) {
-      const n = fresh[0];
-      $("fw").value = n.id; showSelected();
-      $("arrived").innerHTML = "<b>New firmware just arrived:</b> <span></span>. It's picked for you below. Plug in your board and click <b>Put it on my board</b>.";
-      $("arrived").querySelector("span").textContent = n.project + " · " + n.message;
-      $("arrived").hidden = false;
-      $("arrived").scrollIntoView({ behavior: "smooth", block: "center" });
+      choose(fresh[0].id);
+      note("ok", "New firmware just arrived: " + fresh[0].project + " · " + fresh[0].message + ". It's ready below.");
+      $("notice").scrollIntoView({ behavior: "smooth", block: "center" });
     }
   }
 
-  // Keep checking while the page is open, so a new build shows up without clicking anything.
+  // While the page is open and in view, check once a minute for 10 minutes. Many students share one
+  // school connection and GitHub limits how often it answers, so it doesn't go on forever.
+  // Coming back to the page, or clicking Check again, starts another 10 minutes.
+  const EVERY = 60000, FOR = 600000;
+  let watchUntil = Date.now() + FOR;
   setInterval(() => {
-    if (document.hidden || !owner && location.hostname === CLUB_HOST) return;
-    if (Date.now() - lastCheck >= 25000) load(true);
+    if (DEMO || document.hidden || !owner || !known || Date.now() > watchUntil) return;
+    if (Date.now() - lastCheck >= EVERY) load(true);
   }, 5000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden && Date.now() - lastCheck > 25000) load(true); });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || DEMO || !owner || !known) return;
+    watchUntil = Date.now() + FOR;
+    if (Date.now() - lastCheck >= 20000) load(true);
+  });
+  document.querySelectorAll("[data-refresh]").forEach((b) => b.addEventListener("click", (e) => {
+    e.preventDefault(); watchUntil = Date.now() + FOR; load(false);
+  }));
 
   $("project").addEventListener("change", fillFirmware);
-  $("fw").addEventListener("change", showSelected);
-  load();
+  $("fw").addEventListener("change", () => choose($("fw").value));
+  $("demo").addEventListener("change", () => choose($("demo").value));
+  load(false, true);
 </script>
 </body>
 </html>

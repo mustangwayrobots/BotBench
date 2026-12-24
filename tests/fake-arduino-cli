@@ -1,0 +1,14 @@
+#!/usr/bin/env python3
+"""Stands in for arduino-cli in the tests. "Compiles" anything that doesn't contain SYNTAXERR."""
+import pathlib
+import sys
+
+if sys.argv[1] != "compile":
+    sys.exit(0)
+out = pathlib.Path(sys.argv[sys.argv.index("--output-dir") + 1])
+sketch = pathlib.Path(sys.argv[-1])
+code = (sketch / f"{sketch.name}.ino").read_text()
+if "SYNTAXERR" in code or "<<<<" in code:
+    print("error: something is wrong")
+    sys.exit(1)
+(out / f"{sketch.name}.ino.merged.bin").write_bytes(b"\xe9" + code.encode() + b"\xff" * 50000)

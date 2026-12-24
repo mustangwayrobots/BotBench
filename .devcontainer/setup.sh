@@ -1,9 +1,7 @@
 #!/usr/bin/env bash
-# Installs arduino-cli, the ESP32 core and the libraries, so the AI can build firmware.
-set -e
-ARDUINO_CLI_VERSION=1.3.1
-if ! command -v arduino-cli >/dev/null; then
-  curl -fsSL https://raw.githubusercontent.com/arduino/arduino-cli/master/install.sh \
-    | sudo BINDIR=/usr/local/bin sh -s "$ARDUINO_CLI_VERSION"
-fi
-python3 tools/bb.py setup
+# Gets a new codespace ready: installs the ESP32 tools and libraries (versions are in tools/versions.py).
+# It never fails the codespace: if a download doesn't work after a few tries, the next
+# `tools/bb build` tries again by itself.
+python3 "$(dirname "$0")/../tools/bb.py" setup \
+  || echo "The ESP32 tools aren't installed yet. The first build will install them."
+exit 0
