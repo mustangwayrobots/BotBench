@@ -55,7 +55,7 @@ Python, arduino-cli, the ESP32 core and every library are already installed. **N
 
 ESP32-S3-DevKitC-1 (N8R2, N8R8 or N16R8 module). USB is the ESP32's native USB, so `Serial` goes over USB. Pin map v13. Don't use PSRAM: firmware is built with it turned off so it runs on every module.
 
-**The LED ring, servo, stepper and DC motor need MOTOR POWER** (marked ⚡): a battery fitted and the MOTOR POWER switch on. On a USB cable alone they get no power and do nothing, whatever the code does. Everything else works from USB.
+**The LED ring, servo, stepper and DC motor need MOTOR POWER** (marked ⚡): a battery fitted and the MOTOR POWER switch on. On a USB cable alone they get no power and do nothing, whatever the code does. Everything else works from USB. (A club helper can solder the ring to USB power instead, so a ring that lights up without the switch is fine.)
 
 The first column is the name printed on the board. Use it when you talk to the student.
 
@@ -73,7 +73,7 @@ The first column is the name printed on the board. Use it when you talk to the s
 | DC MOTOR ⚡ | TT gear motor via DRV8833 | `BB_MOTOR_A` 21, `BB_MOTOR_B` 47 | Forward: `analogWrite(A, speed)`, `analogWrite(B, 0)`. Back: `analogWrite(A, 0)`, `analogWrite(B, speed)`. Stop: 0 on both. **Never use `digitalWrite` on these two pins:** after `analogWrite` it does nothing, so the motor would not stop. |
 | TILT | MPU6050, I2C 0x68 | I2C | Adafruit MPU6050. Some modules carry a look-alike chip that `begin()` refuses: then read it directly, as in `demos/tilt`. |
 | DISTANCE | VL53L0X laser, 30-1200 mm, I2C 0x29 | I2C | VL53L0X (Pololu). Call `setTimeout(100)`. Above 1200 means nothing in range. If `timeoutOccurred()`, the sensor isn't answering, so anything that moves must stop. |
-| RADAR | HLK-LD2420 | `BB_RADAR_RX` 16, `BB_RADAR_TX` 43, 115200 baud | `Serial1.begin(BB_RADAR_BAUD, SERIAL_8N1, BB_RADAR_RX, BB_RADAR_TX)`. It should send lines of text (`ON`, `OFF`, `Range <cm>`), but that's a guess until someone has seen a real one. Print the raw lines to Serial first and go by what arrives. Nothing arrives? Older radars use 256000 baud and send on a pin that isn't connected here, so tell the student to ask a club helper. |
+| RADAR | HLK-LD2420 | `BB_RADAR_RX` 16, `BB_RADAR_TX` 43, 115200 baud | `Serial1.begin(BB_RADAR_BAUD, SERIAL_8N1, BB_RADAR_RX, BB_RADAR_TX)`. It should send lines of text (`ON`, `OFF`, `Range <cm>`), but that's a guess until someone has seen a real one. Print the raw lines to Serial first and go by what arrives. Nothing arrives? It may be an older radar: a club helper has to move the radar's solder jumper from OT1 to OT2, and then the speed is 256000 baud. |
 | RFID (card reader) | RC522, SPI | `BB_RFID_SS` 39, `SCK` 40, `MOSI` 41, `MISO` 42 | MFRC522. `SPI.begin(BB_RFID_SCK, BB_RFID_MISO, BB_RFID_MOSI, BB_RFID_SS)`. Always write `MFRC522 rfid(BB_RFID_SS, MFRC522::UNUSED_PIN);` with both values. |
 | PIR (motion sensor) | AM312 | `BB_PIR` 18 | `HIGH` = motion. Needs about 30 s to settle after power-up. |
 | LOAD CELL (weight) | load cell + HX711 | `BB_LOAD_DT` 13, `BB_LOAD_SCK` 14 | HX711 Arduino Library. Check `is_ready()` before reading, or it waits forever if the part is missing. Needs a tare and a calibration with a known weight. |

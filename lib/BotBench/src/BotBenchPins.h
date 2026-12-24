@@ -73,6 +73,7 @@ constexpr int BB_RFID_MOSI = 41;
 constexpr int BB_RFID_MISO = 42;
 
 // HLK-LD2420 radar (UART): ESP RX = 16, ESP TX = 43
+// Older radars need the solder jumper on OT2 and 256000 baud.
 constexpr int BB_RADAR_RX = 16;
 constexpr int BB_RADAR_TX = 43;
 constexpr long BB_RADAR_BAUD = 115200;

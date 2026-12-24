@@ -5,6 +5,7 @@
 - [When a student is stuck](#when-a-student-is-stuck)
 - [The AI's monthly limit, and what to do about it](#the-ais-monthly-limit-and-what-to-do-about-it)
 - [School IT](#school-it) and the [request you can send them](school-it-request.md)
+- [For the volunteers who solder](#for-the-volunteers-who-solder)
 - [How it fits together](#how-it-fits-together) and [notes for maintainers](#for-maintainers)
 
 ## Start-of-day check
@@ -12,7 +13,7 @@
 For each board, about a minute:
 
 1. **Battery fitted and charged.** The **CHARGE** socket is only for filling the battery. It doesn't connect to the Chromebook.
-2. **MOTOR POWER switch works.** The LED ring, servo, stepper and DC motor get power only from the battery through this switch. On a USB cable alone they stay dark or still, and no code can change that. Everything else runs from USB.
+2. **MOTOR POWER switch works.** The LED ring, servo, stepper and DC motor get power only from the battery through this switch. The front of the board says **needs MOTOR POWER** beside each one. On a USB cable alone they stay dark or still, and no code can change that. Everything else runs from USB.
 3. **Right cable, right socket.** Use a cable that carries data, in the socket marked **USB** on the ESP32. Not UART, not CHARGE.
 4. **Flash the `led-ring` demo** from [the demos page](https://mustangwayrobots.github.io/BotBench/?demo) on one board. If the ring lights up, the network, Chrome and the battery are all fine.
 
@@ -120,6 +121,21 @@ Also ask the school whether it needs a student data agreement or a parent's OK f
 - **Actions** are free for public repos. Keep copies public, and keep personal details out.
 
 Sources: [GitHub Copilot plans](https://docs.github.com/en/copilot/get-started/plans), [sites Copilot needs](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference), [plan changes FAQ](https://github.com/orgs/community/discussions/197089), [student credit reports](https://github.com/orgs/community/discussions/197557).
+
+## For the volunteers who solder
+
+This matches board layout v23 (December 2026).
+
+**Easy to miss:** a 330 ohm resistor each for the LED ring and the servo, a 510 ohm resistor each for touch pads T1 and T2, and small capacitors beside the radar and the RFID reader (100 nF, marked 104, and 47 uF each) and the buzzer (47 uF). The value is printed beside each spot. The 47 uF ones only go one way round: the long leg goes to **+**.
+
+**Two solder jumpers.** Each has a middle pad and two sides. Join the middle to **one side only**. Joining both can short things together.
+
+| Jumper | Normal | The other side |
+|---|---|---|
+| **RING 5V** | **MOTOR**: the ring needs MOTOR POWER, as the guide says. | **USB**: the ring would work from a USB cable alone. Use it only after measuring that the ESP32's 5V pin carries USB power, because not every ESP32 board does that. |
+| **Radar OT1 / OT2** | **OT1** | **OT2**: for older radars. If the radar sends nothing on OT1, move the jumper and tell the AI to use 256000 baud. |
+
+If you set every board's ring to USB, tell whoever looks after the guide, because it tells students that the ring needs MOTOR POWER.
 
 ## For maintainers
 
