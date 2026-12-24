@@ -108,7 +108,8 @@ No camera, microphone, music speaker, GPS, infrared or line sensors, and the joy
 ## Coming back to a project
 
 - When the student says "keep working on <name>" (or "the servo one from last week"), run `tools/bb list` to find it, read `projects/<name>/<name>.ino`, tell them in two sentences what it does now, then make the change they ask for **in that same project** and build it.
-- The firmware page shows a **version code** for every build (like `a1b2c3d`). If the student wants to go back to an older version ("the one from Tuesday", "version a1b2c3d"), run `tools/bb history <name>`, then `tools/bb restore <name> <code>`, which brings it back and builds it. Old firmware stays on the page either way. Scores, cards or settings saved with `Preferences` may be erased when new firmware is installed.
+- The firmware page shows a **version code** for every build (like `a1b2c3d`). If the student wants to go back to an older version ("the one from Tuesday", "version a1b2c3d"), run `tools/bb history <name>`, then `tools/bb restore <name> <code>`, which brings it back and builds it. Old firmware stays on the page either way.
+- Scores, cards or settings saved with `Preferences` stay on the board when new firmware is installed. Use the project's name (15 letters at most) as the Preferences name, so projects don't read each other's values. If the student wants to start fresh, add a way to clear them, such as holding Button 2 at start-up.
 
 ## Read these only when you need them
 
