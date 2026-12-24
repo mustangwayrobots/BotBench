@@ -84,7 +84,7 @@ The screen, tilt sensor and distance sensor share one I2C bus. Start it once wit
 ## Rules that protect the board
 
 - Never use IO19, IO20, IO35, IO36, IO37 or IO44. They are the USB lines, memory pins on some modules, and a reserved pin.
-- Button 1 is on IO0, which is also the ESP32's BOOT button. Holding Button 1 while the board powers up or resets puts it in upload mode instead of running the program, so never tell the student to hold Button 1 at start-up; use Button 2 for "hold at start-up" features.
+- Button 1 is on IO0, which is also the ESP32's BOOT button. Holding Button 1 while the board powers up or resets puts it in upload mode instead of running the program, so a program must never ask the student to hold Button 1 at start-up (the rescue step above is the one exception); use Button 2 for "hold at start-up" features.
 - IO3, IO45 and IO46 (stepper and LED ring) are start-up pins on the ESP32. Only use them as outputs, as listed.
 - Button 2 (IO48) is also wired to the small RGB LED on the ESP32 board, so that LED may flicker.
 - Never use `LED_BUILTIN`, `RGB_BUILTIN` or `neopixelWrite`: that light shares IO48 with Button 2, and pressing the button would short the pin. Use the LED ring.
