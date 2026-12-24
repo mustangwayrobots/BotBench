@@ -1,6 +1,7 @@
 # The order of the demos on the Try a demo page. One folder name per line.
 hello
 buttons
+buzzer
 joystick
 knob
 touch
@@ -13,3 +14,4 @@ led-ring
 servo
 stepper
 dc-motor
+robot

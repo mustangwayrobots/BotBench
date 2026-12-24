@@ -21,24 +21,30 @@ void show(const char *title, const String &line1, const String &line2 = "") {
 
 VL53L0X sensor;
 bool found = false;
+unsigned long lastBeep = 0;
 
-void setup() {
-  Serial.begin(115200);
-  Serial.println("Demo started: distance");
-  screen.begin();
-  sensor.setTimeout(500);
+// Start the sensor. If it doesn't answer, say so and try again later.
+void startSensor() {
+  sensor.setTimeout(100);
   found = sensor.init();
   if (found) sensor.startContinuous();
   else { Serial.println("Distance sensor not found"); show("Distance", "Sensor not found.", "Tell a club helper."); }
 }
 
+void setup() {
+  Serial.begin(115200);
+  Serial.println("Demo started: distance");
+  screen.begin();
+  startSensor();
+}
+
 void loop() {
-  if (!found) { delay(1000); return; }
-  static unsigned long lastBeep = 0;
+  if (!found) { delay(1000); startSensor(); return; }
   int mm = sensor.readRangeContinuousMillimeters();
-  bool near = !sensor.timeoutOccurred() && mm < 1200;  // it can see about 120 cm
+  if (sensor.timeoutOccurred()) { found = false; return; }   // the sensor stopped answering
+  bool near = mm < 1200;                                      // it can see about 120 cm
   show("Distance", near ? String(mm / 10) + " cm" : String("Nothing close"), "Move your hand");
-  // The closer your hand, the shorter the wait between beeps
+  // The closer your hand, the shorter the wait. It's always longer than one 40 ms beep.
   if (near && millis() - lastBeep > (unsigned long)mm + 60) {
     lastBeep = millis();
     tone(BB_BUZZER, 1000, 40);

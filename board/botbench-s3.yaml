@@ -23,7 +23,8 @@ modules:
   oled:      { ref: U12, part: 1.3in SH1106 128x64, bus: i2c, library: U8g2 }
   imu:       { ref: U18, part: MPU6050, bus: i2c, library: Adafruit MPU6050 }
   distance:  { ref: U3,  part: VL53L0X, bus: i2c, range_mm: [30, 1200], library: VL53L0X (Pololu) }
-  radar:     { ref: U5,  part: HLK-LD2420, bus: uart_radar }
+  i2c_addon: { bus: i2c, pins_in_order: [3V3, GND, SCL, SDA], where: right of the screen, note: "3.3 V modules only; 0x3C, 0x29 and 0x68 are taken" }
+  radar:     { ref: U5,  part: HLK-LD2420, bus: uart_radar, note: "text format not confirmed on a real module" }
   rfid:      { ref: U11, part: RC522, bus: spi_rfid, library: MFRC522, note: "RST tied to 3V3; use no reset pin" }
   load_cell: { ref: U6,  part: HX711, pins: { dt: 13, sck: 14 }, library: HX711, needs_calibration: true }
   pir:       { ref: U10, part: AM312, pin: 18, active: HIGH }

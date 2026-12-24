@@ -122,7 +122,7 @@
     { group: "Lights and sound" },
     { id: "ring", name: "LED ring", need: "WS2812 ring, 330 Ω resistor, 1000 µF capacitor (10 V or more), 5 V supply",
       draw: (l) => modular(l, { module: "LED ring", pins: [["45", "DI (data in)", { res: "330 Ω" }], ["GND", "GND"]], power: "5V", cap: true }),
-      how: "One data wire tells every light its color. The capacitor is a small energy store that keeps the 5 V steady, and the resistor protects the first light.",
+      how: "One data wire tells every light its color. The capacitor is a small energy store that keeps the 5 V steady, and the resistor protects the first light. Your BotBench works without the resistor, so don't look for it there.",
       care: "The capacitor's stripe goes to GND. Backwards, it can burst. If the lights flicker, ask your AI about a \"level shifter\".",
       ask: "a WS2812 LED ring with 12 lights, data on GPIO 45" },
     { id: "buzzer", name: "Buzzer", need: "passive buzzer, 2N7000 transistor, 10k resistor",

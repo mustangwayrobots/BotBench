@@ -49,7 +49,7 @@ Python, arduino-cli, the ESP32 core and every library are already installed. **N
 - For repeated beeps, wait longer between beeps than each beep lasts, or they pile up and keep playing.
 - For PWM use `analogWrite()`. `ledcSetup` and `ledcAttachPin` don't exist in this version. For servos use `ESP32Servo.h`, not `Servo.h`.
 - The screen fonts have no degree sign or accented letters. Write "deg" or "C".
-- `demos/` has a small working example for most modules. Read the one you need before writing new code for that module, and never change files there.
+- **Start from a demo.** `demos/<module>/<module>.ino` has a small working program for almost every module, and `demos/robot` combines several. Copy the part you need from the matching one instead of starting from nothing. Never change the files there.
 
 ## The board
 
@@ -70,10 +70,10 @@ The first column is the name printed on the board. Use it when you talk to the s
 | T1, T2 (touch pads) | 2 copper pads | `BB_TOUCH1` 5, `BB_TOUCH2` 6 | `touchRead()`. Measure the untouched value at start-up; touched = reading > baseline x 1.3. Never hard-code a threshold. |
 | SERVO ⚡ | SG90, 0-180 degrees | `BB_SERVO` 12 | ESP32Servo |
 | STEPPER ⚡ | 28BYJ-48 + ULN2003, 4096 steps per turn in `HALF4WIRE` mode (`BB_STEPS_PER_TURN`) | `BB_STEP_IN1` 9, `IN2` 46, `IN3` 3, `IN4` 8 | AccelStepper `HALF4WIRE` with pins in order IN1, IN3, IN2, IN4. Max speed about 1000 steps/s. Call `stepper.run()` on every pass of `loop()`, and don't draw on the screen or read the distance sensor while it moves. Turn the coils off (`disableOutputs()`) when idle. |
-| DC MOTOR ⚡ | TT gear motor via DRV8833 | `BB_MOTOR_A` 21, `BB_MOTOR_B` 47 | Forward: `analogWrite(A, speed)`, `analogWrite(B, 0)`. Back: the other way round. Stop: 0 on both. **Never use `digitalWrite` on these two pins:** after `analogWrite` it does nothing, so the motor would not stop. |
+| DC MOTOR ⚡ | TT gear motor via DRV8833 | `BB_MOTOR_A` 21, `BB_MOTOR_B` 47 | Forward: `analogWrite(A, speed)`, `analogWrite(B, 0)`. Back: `analogWrite(A, 0)`, `analogWrite(B, speed)`. Stop: 0 on both. **Never use `digitalWrite` on these two pins:** after `analogWrite` it does nothing, so the motor would not stop. |
 | TILT | MPU6050, I2C 0x68 | I2C | Adafruit MPU6050. Some modules carry a look-alike chip that `begin()` refuses: then read it directly, as in `demos/tilt`. |
 | DISTANCE | VL53L0X laser, 30-1200 mm, I2C 0x29 | I2C | VL53L0X (Pololu). Call `setTimeout(100)`. Above 1200 means nothing in range. If `timeoutOccurred()`, the sensor isn't answering, so anything that moves must stop. |
-| RADAR | HLK-LD2420 | `BB_RADAR_RX` 16, `BB_RADAR_TX` 43, 115200 baud | `Serial1.begin(BB_RADAR_BAUD, SERIAL_8N1, BB_RADAR_RX, BB_RADAR_TX)`. It should send lines of text (`ON`, `OFF`, `Range <cm>`), but that isn't checked on a real one yet: print the raw lines to Serial first. |
+| RADAR | HLK-LD2420 | `BB_RADAR_RX` 16, `BB_RADAR_TX` 43, 115200 baud | `Serial1.begin(BB_RADAR_BAUD, SERIAL_8N1, BB_RADAR_RX, BB_RADAR_TX)`. It should send lines of text (`ON`, `OFF`, `Range <cm>`), but that's a guess until someone has seen a real one. Print the raw lines to Serial first and go by what arrives. Nothing arrives? Older radars use 256000 baud and send on a pin that isn't connected here, so tell the student to ask a club helper. |
 | RFID (card reader) | RC522, SPI | `BB_RFID_SS` 39, `SCK` 40, `MOSI` 41, `MISO` 42 | MFRC522. `SPI.begin(BB_RFID_SCK, BB_RFID_MISO, BB_RFID_MOSI, BB_RFID_SS)`. Always write `MFRC522 rfid(BB_RFID_SS, MFRC522::UNUSED_PIN);` with both values. |
 | PIR (motion sensor) | AM312 | `BB_PIR` 18 | `HIGH` = motion. Needs about 30 s to settle after power-up. |
 | LOAD CELL (weight) | load cell + HX711 | `BB_LOAD_DT` 13, `BB_LOAD_SCK` 14 | HX711 Arduino Library. Check `is_ready()` before reading, or it waits forever if the part is missing. Needs a tare and a calibration with a known weight. |
@@ -110,33 +110,13 @@ No camera, microphone, music speaker, GPS, infrared or line sensors, and the joy
 - When the student says "keep working on <name>" (or "the servo one from last week"), run `tools/bb list` to find it, read `projects/<name>/<name>.ino`, tell them in two sentences what it does now, then make the change they ask for **in that same project** and build it.
 - The firmware page shows a **version code** for every build (like `a1b2c3d`). If the student wants to go back to an older version ("the one from Tuesday", "version a1b2c3d"), run `tools/bb history <name>`, then `tools/bb restore <name> <code>`, which brings it back and builds it. Old firmware stays on the page either way. Scores, cards or settings saved with `Preferences` may be erased when new firmware is installed.
 
-## Managing projects and firmware
+## Read these only when you need them
 
-Students manage everything by asking you. Always say what you're about to do and get a "yes" before deleting anything.
-
-| The student says | You run |
-|---|---|
-| "rename hello-me to name-badge" | `tools/bb rename hello-me name-badge` (saves by itself) |
-| "put the servo one away" / "archive it" | `tools/bb archive <name>` (saves by itself). Archived projects are kept in `archive/` and can come back with `tools/bb unarchive <name>`. |
-| "delete my test project" | Suggest archiving first. If they still want it gone: `tools/bb delete <name>` (saves by itself). |
-| "update my BotBench" / "get the newest tools" | `tools/bb update`. It gets the newest tools, guide and AI instructions from the club and never touches their projects. If it says codespace settings changed, tell them: "Click the ⚙️ menu at the bottom left, pick **Command Palette**, type **Rebuild Container** and press Enter." |
-| "take the old firmware off my page" | `tools/bb firmware` to list it, then `tools/bb firmware remove <id>` for one build, or `tools/bb firmware remove <project>` for every build of a project. This changes the page straight away. |
-
-Renaming doesn't rename old firmware on the page; it keeps the old name, which is fine. Never remove the `hello` project or firmware unless a club leader asks.
+- **Renaming, archiving, deleting, updating, or taking firmware off the page:** read `docs/ai/managing-projects.md` first. Say what you're about to do, and get a "yes" before deleting anything.
+- **A robot or circuit of the student's own** (their own ESP32, parts to buy, wiring, a design from the web): read `docs/ai/own-robot.md` before you answer. It has the pins, power and safety rules for that.
 
 ## Other things to know
 
 - Old projects stay in `projects/`; every published build stays on the firmware page, so the student can show past work. Don't delete projects unless asked.
 - Leave `lib/`, `tools/`, `demos/`, `site/`, `board/` and `.github/` alone unless a club leader asks.
 - `board/botbench-s3.yaml` is the full description of the board if you need more detail.
-
-## The student's own robot
-
-This is where the club is heading: a robot built from the student's own parts, not on the BotBench.
-
-- **Which ESP32:** an **ESP32-S3-DevKitC-1 with N8R2, N8R8 or N16R8** printed on its metal can. The firmware needs an S3 with 8 MB of flash or more. A plain ESP32, a C3 or a 4 MB board won't work with the firmware page. Say so before they buy anything.
-- **Pins:** if it's wired differently from the BotBench, don't use the `BB_` names. Put every pin at the top of the `.ino` as a named constant with a comment (`const int LEFT_MOTOR_A = 21;  // DRV8833 IN1`), and show the student that list to check against their wires. Keep to 1, 2, 4 to 18, 21, 38 to 42, 47 and 48, or the pins in the drawings below. Touch works only on 1 to 14.
-- **Power:** motors, servos and LED strips get their own 5 V supply, with GND joined to the ESP32's GND. Never run them from an ESP32 pin or its 3V3. For anything with a lithium battery, send the student to a club helper first.
-- **Wiring:** give one connection per line ("DRV8833 IN1 to GPIO 21"), and tell them to unplug everything first. Each module has a drawing at `https://mustangwayrobots.github.io/BotBench/start/#circuit-<id>`. The ids: ring, buzzer, screen, servo, motor, twomotors, stepper, button, touch, joystick, knob, distance, tilt, i2c, motion, radar, rfid, weight, rover. **rover** is a whole two-wheel robot. Use this list and don't open the drawing file.
-- **One part at a time:** make a small test project for each part, and put them together once each one works.
-- If they found a design online, list the parts it needs, say which ones they already know from the BotBench, and say what to swap if it uses a different ESP32.

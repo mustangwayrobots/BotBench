@@ -125,7 +125,7 @@ Sources: [GitHub Copilot plans](https://docs.github.com/en/copilot/get-started/p
 
 - **Board:** BotBench S3 v1.0 (the silkscreen shows only the name and version, so other schools can host their own copy of this repo). Works with N8R2, N8R8 and N16R8 DevKitC-1 modules.
 - **Pins:** `board/botbench-s3.yaml` is the source of truth (pin map v13). If the board changes, update it, `lib/BotBench/src/BotBenchPins.h`, the table in `AGENTS.md`, `site/assets/circuits.js` and `site/assets/board-map.svg` together.
-- **AI instructions:** edit only `AGENTS.md`. Leave `.github/copilot-instructions.md` as the short pointer.
+- **AI instructions:** edit only `AGENTS.md`. Leave `.github/copilot-instructions.md` as the short pointer. Parts the AI needs only sometimes are in `docs/ai/`, because everything in `AGENTS.md` is sent with each request and counts toward the monthly limit.
 - **Demos:** add `demos/<name>/<name>.ino` and a line in `demos/order.txt`. The first comment line is what the page shows. **None of them has run on a real board yet.** Try each one before the first club day, starting with knob, touch, tilt, rfid and load-cell, which depend most on the exact module. There's no radar demo until someone has seen what a real one sends.
 - **Versions:** the ESP32 core, libraries and board settings are pinned in `tools/versions.py`. Change them once a term, after testing on a real board.
 - **Student guide:** `site/start/index.html` is the one-step-at-a-time version of the README steps. Keep the two in step. If the template moves, change the `TEMPLATE` line in that file and in `site/index.html`, and the links in the README. The guide only lives on the club's site: a student's copy of it redirects there.
