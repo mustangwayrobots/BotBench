@@ -1,11 +1,18 @@
 # BotBench S3 v1.0 board description. THE source of truth for pins.
-# Pin map v13 (2026-12-06, layout v19). If the board changes, change this
+# Pin map v13 (2026-12-06), board layout v23 (2026-12-24). If the board changes, change this
 # file first, then lib/BotBench/src/BotBenchPins.h and the table in AGENTS.md.
 board: BotBench S3
 version: "1.0"            # printed on the silkscreen as "BotBench S3 v1.0"
 mcu: ESP32-S3-DevKitC-1 v1.0, N8R2, N8R8 or N16R8 (IO35-37 unused)
 fqbn: esp32:esp32:esp32s3:CDCOnBoot=cdc,FlashSize=8M,PSRAM=disabled,PartitionScheme=default_8MB
 usb: native USB only (IO19/IO20). Serial goes over USB (CDC on boot).
+power:
+  usb: "ESP32, screen, sensors, buzzer and inputs"
+  motor_power: "LED ring, servo, stepper and DC motor: battery fitted AND the MOTOR POWER switch on. On USB alone they get no power."
+  usb_sockets: "3 USB-C sockets: use the one marked USB on the ESP32. The one marked UART (or COM) doesn't show Serial. CHARGE only charges the battery."
+solder_jumpers:           # on the front. Join only ONE side of each: joining both can short things together
+  ring_5v: { sides: [MOTOR, USB], normal: MOTOR, note: "USB would light the ring without MOTOR POWER, but only if the ESP32's 5V pin carries USB power (not checked yet)" }
+  radar:   { sides: [OT1, OT2], normal: OT1, note: "OT2 is for older radar firmware" }
 not_connected: [19, 20, 35, 36, 37, 44]
 strapping: { 0: "Button 1 / BOOT: holding it at power-up or reset enters upload mode", 3: stepper IN3 (output only), 45: LED ring (output only), 46: stepper IN2 (output only) }
 buses:
@@ -13,17 +20,18 @@ buses:
   spi_rfid: { ss: 39, sck: 40, mosi: 41, miso: 42, rst: none }
   uart_radar: { esp_rx: 16, esp_tx: 43, baud: 115200 }   # baud to verify on hardware
 modules:
-  servo:     { ref: U2,  part: SG90, pin: 12, range_deg: [0, 180], library: ESP32Servo }
-  stepper:   { ref: SK1, part: 28BYJ-48 + ULN2003, pins: { in1: 9, in2: 46, in3: 3, in4: 8 }, steps_per_rev: 2048, library: AccelStepper }
-  motor:     { ref: U13, part: TT motor + DRV8833, pins: { in1: 21, in2: 47 }, note: "PWM one input, other LOW; both HIGH = brake" }
+  servo:     { ref: U2,  part: SG90, pin: 12, range_deg: [0, 180], library: ESP32Servo, needs: motor_power }
+  stepper:   { ref: SK1, part: 28BYJ-48 + ULN2003, pins: { in1: 9, in2: 46, in3: 3, in4: 8 }, steps_per_rev: 4096, mode: HALF4WIRE, library: AccelStepper, needs: motor_power }
+  motor:     { ref: U13, part: TT motor + DRV8833, pins: { in1: 21, in2: 47 }, note: "analogWrite both inputs: speed on one, 0 on the other", needs: motor_power }
   oled:      { ref: U12, part: 1.3in SH1106 128x64, bus: i2c, library: U8g2 }
   imu:       { ref: U18, part: MPU6050, bus: i2c, library: Adafruit MPU6050 }
   distance:  { ref: U3,  part: VL53L0X, bus: i2c, range_mm: [30, 1200], library: VL53L0X (Pololu) }
-  radar:     { ref: U5,  part: HLK-LD2420, bus: uart_radar }
+  i2c_addon: { bus: i2c, pins_in_order: [3V3, GND, SCL, SDA], where: right of the screen, note: "3.3 V modules only; 0x3C, 0x29 and 0x68 are taken" }
+  radar:     { ref: U5,  part: HLK-LD2420, bus: uart_radar, note: "text format not confirmed on a real module; see solder_jumpers" }
   rfid:      { ref: U11, part: RC522, bus: spi_rfid, library: MFRC522, note: "RST tied to 3V3; use no reset pin" }
   load_cell: { ref: U6,  part: HX711, pins: { dt: 13, sck: 14 }, library: HX711, needs_calibration: true }
   pir:       { ref: U10, part: AM312, pin: 18, active: HIGH }
-  led_ring:  { ref: U7,  part: WS2812 x12, pin: 45, library: Adafruit NeoPixel, max_brightness: 60 }
+  led_ring:  { ref: U7,  part: WS2812 x12, pin: 45, library: Adafruit NeoPixel, max_brightness: 60, needs: motor_power }
   buzzer:    { ref: Q2,  pin: 15, type: passive via 2N7000, use: tone() }
   buttons:   { btn1: 0, btn2: 48, bump: 17, mode: INPUT_PULLUP, pressed: LOW, note: "btn1 is also the DevKit BOOT button" }
   joystick:  { x: 2, y: 1, sw: none }

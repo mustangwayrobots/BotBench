@@ -1,5 +1,8 @@
 // BotBench S3 v1.0 pin names. Pin map v13 (2026-12-06). Source: board/botbench-s3.yaml
 // Board: ESP32-S3-DevKitC-1 (N8R2, N8R8 or N16R8). Never use IO19, IO20, IO35-37, IO44.
+//
+// MOTOR POWER: the LED ring, servo, stepper and DC motor run from the battery, through the
+// MOTOR POWER switch. On a USB cable alone they get no power and do nothing, whatever the code does.
 #define BOTBENCH_BOARD "BotBench S3"
 #define BOTBENCH_VERSION "1.0"
 #pragma once
@@ -11,23 +14,25 @@ constexpr uint8_t BB_OLED_ADDR = 0x3C;
 constexpr uint8_t BB_IMU_ADDR = 0x68;
 constexpr uint8_t BB_DISTANCE_ADDR = 0x29;
 
-// Servo (SG90)
+// Servo (SG90). Needs MOTOR POWER.
 constexpr int BB_SERVO = 12;
 
-// Stepper (28BYJ-48 + ULN2003), 2048 steps per turn.
+// Stepper (28BYJ-48 + ULN2003). Needs MOTOR POWER.
+// One turn is 4096 half steps, which is what HALF4WIRE counts (it is 2048 full steps).
 // With AccelStepper, pass the pins in the order IN1, IN3, IN2, IN4:
 // AccelStepper s(AccelStepper::HALF4WIRE, BB_STEP_IN1, BB_STEP_IN3, BB_STEP_IN2, BB_STEP_IN4);
 constexpr int BB_STEP_IN1 = 9;
 constexpr int BB_STEP_IN2 = 46;
 constexpr int BB_STEP_IN3 = 3;
 constexpr int BB_STEP_IN4 = 8;
-constexpr int BB_STEPS_PER_TURN = 2048;
+constexpr int BB_STEPS_PER_TURN = 4096;
 
-// TT motor through DRV8833: PWM one pin, other LOW. Both HIGH = brake.
+// TT motor through DRV8833. Needs MOTOR POWER.
+// Use analogWrite() for both pins: speed on one, 0 on the other. Both 0 = stop.
 constexpr int BB_MOTOR_A = 21;
 constexpr int BB_MOTOR_B = 47;
 
-// WS2812 LED ring, 12 LEDs. Keep brightness <= 60 on USB power.
+// WS2812 LED ring, 12 LEDs. Needs MOTOR POWER. Keep brightness <= 60.
 constexpr int BB_RING = 45;
 constexpr int BB_RING_COUNT = 12;
 constexpr int BB_RING_MAX_BRIGHTNESS = 60;
@@ -68,6 +73,7 @@ constexpr int BB_RFID_MOSI = 41;
 constexpr int BB_RFID_MISO = 42;
 
 // HLK-LD2420 radar (UART): ESP RX = 16, ESP TX = 43
+// Older radars need the solder jumper on OT2 and 256000 baud.
 constexpr int BB_RADAR_RX = 16;
 constexpr int BB_RADAR_TX = 43;
 constexpr long BB_RADAR_BAUD = 115200;
