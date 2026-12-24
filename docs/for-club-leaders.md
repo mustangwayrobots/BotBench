@@ -39,7 +39,8 @@ The times are estimates until you've run it once. If time runs out, stop after a
 | Problem | Fix |
 |---|---|
 | Ring dark, or servo, stepper or motor still | MOTOR POWER switch on, battery fitted and charged. Check this before asking the AI to change code. |
-| Only the servo or only the DC motor is still | Its plug is on the **underside** of the board. Check that it's pushed in, and that the servo's brown wire is at **BRN GND**. |
+| Only the servo is still | Its plug is on the **underside** of the board. Check that it's pushed in, with the brown wire at **BRN GND**. |
+| Only the DC motor is still | Its two wires are soldered on top, near the motor's metal tabs. Look for a loose or broken one. |
 | Board not in the port list, or the install stops | 1. Socket marked **USB** on the ESP32 (not UART, not CHARGE). 2. Another cable, because some only charge. 3. Hold **Button 1** while plugging in the cable, install, then press **RESET** on the ESP32 once. |
 | Firmware page can't find their work | Username typo, or the copy isn't called `botbench` or isn't public. |
 | Nothing new on the firmware page | Tell the AI "My firmware didn't show up." It runs `tools/bb status` and says what it found. |
@@ -129,7 +130,7 @@ This matches board layout v23 (December 2026).
 
 **Easy to miss:** a 330 ohm resistor each for the LED ring and the servo, a 510 ohm resistor each for touch pads T1 and T2, and small capacitors beside the radar and the RFID reader (100 nF, marked 104, and 47 uF each) and the buzzer (47 uF). The value is printed beside each spot. The 47 uF ones only go one way round: the long leg goes to **+**.
 
-**The servo and TT motor headers go on the back.** Fit them from the underside and solder their pins on the front, so the plugs go in underneath the board. The front says **PLUG ON BACK** and **TT PLUG ON BACK** at those spots. For the servo, match the wire colors to the names on the back:
+**The servo header goes on the back.** Fit it from the underside and solder its pins on the front, so the servo plugs in underneath the board. The front says **PLUG ON BACK** at that spot. Match the wire colors to the names on the back:
 
 | Wire | Name on the back |
 |---|---|
@@ -137,7 +138,7 @@ This matches board layout v23 (December 2026).
 | Red (5 V) | RED 5V |
 | Brown (ground) | BRN GND |
 
-The motor's two wires can go either way round. If it turns the wrong way, swap them.
+**The TT motor sits on top of the board.** Solder its two wires in from the top, at the two holes near the motor's metal tabs. They can go either way round. If the motor turns the wrong way, swap them.
 
 **Two solder jumpers.** Each has a middle pad and two sides. Join the middle to **one side only**. Joining both can short things together.
 
