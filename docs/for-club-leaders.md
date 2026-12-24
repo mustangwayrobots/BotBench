@@ -39,6 +39,8 @@ The times are estimates until you've run it once. If time runs out, stop after a
 | Problem | Fix |
 |---|---|
 | Ring dark, or servo, stepper or motor still | MOTOR POWER switch on, battery fitted and charged. Check this before asking the AI to change code. |
+| Only the servo is still | Its plug is on the **underside** of the board. Check that it's pushed in, with the brown wire at **BRN GND**. |
+| Only the DC motor is still | Its two wires are soldered on top, near the motor's metal tabs. Look for a loose or broken one. |
 | Board not in the port list, or the install stops | 1. Socket marked **USB** on the ESP32 (not UART, not CHARGE). 2. Another cable, because some only charge. 3. Hold **Button 1** while plugging in the cable, install, then press **RESET** on the ESP32 once. |
 | Firmware page can't find their work | Username typo, or the copy isn't called `botbench` or isn't public. |
 | Nothing new on the firmware page | Tell the AI "My firmware didn't show up." It runs `tools/bb status` and says what it found. |
@@ -127,6 +129,22 @@ Sources: [GitHub Copilot plans](https://docs.github.com/en/copilot/get-started/p
 This matches board layout v23 (December 2026).
 
 **Easy to miss:** a 330 ohm resistor each for the LED ring and the servo, a 510 ohm resistor each for touch pads T1 and T2, and small capacitors beside the radar and the RFID reader (100 nF, marked 104, and 47 uF each) and the buzzer (47 uF). The value is printed beside each spot. The 47 uF ones only go one way round: the long leg goes to **+**.
+
+**The servo header goes on the back.** Fit it from the underside and solder its pins on the front, so the servo plugs in underneath the board. The front says **PLUG ON BACK** at that spot. Match the wire colors to the names on the back:
+
+| Wire | Name on the back |
+|---|---|
+| Orange (signal) | ORG SIG |
+| Red (5 V) | RED 5V |
+| Brown (ground) | BRN GND |
+
+**The TT motor sits on top of the board.** Its two wires are soldered in from the top, where the front says **SOLDER MOTOR WIRES**, near the motor's metal tabs.
+
+1. Use 22 to 24 AWG stranded wire. Start with pieces 30 to 35 mm long, and tin the ends (coat them with a little solder).
+2. Solder the wires to the motor and the board. They can go either way round. If the motor turns the wrong way, swap them.
+3. Hold the wires down with a zip tie, 2.5 mm wide, through the two 3 mm holes beside them. Then a tug on the wires can't pull the motor's tabs off.
+
+Fit the zip tie **before the board goes in its case**. Threading it from below is hard afterwards.
 
 **Two solder jumpers.** Each has a middle pad and two sides. Join the middle to **one side only**. Joining both can short things together.
 
