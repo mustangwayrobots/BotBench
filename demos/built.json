@@ -1,0 +1,18 @@
+{
+  "buttons": "feae168c5486c977271efa004ca45f65601d6253",
+  "buzzer": "3e73808da7e5404b10fdfe3eb112ad2c1f53766c",
+  "dc-motor": "b68344cb053a2ac98bd86f37f82dd04299b5b57b",
+  "distance": "d7917d9392077bce9ed06fc57309d73910bd4cb9",
+  "hello": "2cd4b30c7bd4b4de7979b6228abac346e2a556d1",
+  "joystick": "98eefe39a425d33d92e2ada027e6ba54299294fd",
+  "knob": "00095f76e120b3363018d4e1f7dc9ec3ceda6bf7",
+  "led-ring": "11856710dace222d9f327888f906d0469f5d3544",
+  "load-cell": "1936b025712e50ec456f35f9e0fdaede8f9fcdb2",
+  "motion": "057957387ffe4b988d1dd5fd40257e4a31ee1c0d",
+  "rfid": "7a7ba638fe3dee52b84ef5e0f8b6b5996035a897",
+  "robot": "dd04fe54e60d1de1061141d76bc9615109b844df",
+  "servo": "fad5291b853ec263d9118d51d112dd44a1fd22b7",
+  "stepper": "2b64306c12e78cce15e9d422aada6b336cd8275f",
+  "tilt": "33a5a7d64c1a1e2389fc460a24c8442db38cf6ff",
+  "touch": "e47ba4c33178c407eae13cb73e916b2d294dd9b5"
+}

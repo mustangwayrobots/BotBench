@@ -1,0 +1,146 @@
+[
+  {
+    "id": "hello",
+    "project": "hello",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/hello/manifest.json",
+    "bytes": 401408,
+    "message": "the screen says hello and the board plays two notes"
+  },
+  {
+    "id": "buttons",
+    "project": "buttons",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/buttons/manifest.json",
+    "bytes": 401408,
+    "message": "Buttons and sound: each button and the bump switch plays its own note"
+  },
+  {
+    "id": "buzzer",
+    "project": "buzzer",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/buzzer/manifest.json",
+    "bytes": 401408,
+    "message": "plays a short tune when you press Button 1"
+  },
+  {
+    "id": "joystick",
+    "project": "joystick",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/joystick/manifest.json",
+    "bytes": 401408,
+    "message": "push it to move a dot around the screen"
+  },
+  {
+    "id": "knob",
+    "project": "knob",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/knob/manifest.json",
+    "bytes": 397312,
+    "message": "turn it to change the number, push it to go back to zero"
+  },
+  {
+    "id": "touch",
+    "project": "touch",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/touch/manifest.json",
+    "bytes": 409600,
+    "message": "Touch pads: touch T1 or T2 to play a note"
+  },
+  {
+    "id": "distance",
+    "project": "distance",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/distance/manifest.json",
+    "bytes": 405504,
+    "message": "shows how far away your hand is, and beeps faster as it gets closer"
+  },
+  {
+    "id": "tilt",
+    "project": "tilt",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/tilt/manifest.json",
+    "bytes": 393216,
+    "message": "a bubble level, tip the board to move the bubble"
+  },
+  {
+    "id": "motion",
+    "project": "motion",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/motion/manifest.json",
+    "bytes": 401408,
+    "message": "Motion (PIR): beeps when somebody moves in front of the board"
+  },
+  {
+    "id": "rfid",
+    "project": "rfid",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/rfid/manifest.json",
+    "bytes": 409600,
+    "message": "tap a card or tag to see its number"
+  },
+  {
+    "id": "load-cell",
+    "project": "load-cell",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/load-cell/manifest.json",
+    "bytes": 393216,
+    "message": "Load cell: push gently on PRESS HERE and watch the number change"
+  },
+  {
+    "id": "led-ring",
+    "project": "led-ring",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/led-ring/manifest.json",
+    "bytes": 393216,
+    "message": "LED ring: a moving rainbow (needs MOTOR POWER on)"
+  },
+  {
+    "id": "servo",
+    "project": "servo",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/servo/manifest.json",
+    "bytes": 401408,
+    "message": "sweeps slowly from side to side (needs MOTOR POWER on)"
+  },
+  {
+    "id": "stepper",
+    "project": "stepper",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/stepper/manifest.json",
+    "bytes": 397312,
+    "message": "turns once around, waits, and turns back (needs MOTOR POWER on)"
+  },
+  {
+    "id": "dc-motor",
+    "project": "dc-motor",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/dc-motor/manifest.json",
+    "bytes": 401408,
+    "message": "DC motor: forward, stop, back, stop (needs MOTOR POWER on)"
+  },
+  {
+    "id": "robot",
+    "project": "robot",
+    "built": "2026-12-24T04:13:09+00:00",
+    "commit": "a3b4a64",
+    "manifest": "demos/robot/manifest.json",
+    "bytes": 409600,
+    "message": "the motor runs until your hand is close, then stops and beeps (needs MOTOR POWER on)"
+  }
+]
