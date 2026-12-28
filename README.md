@@ -66,6 +66,7 @@ Before you close the tab, check that the AI's last message says it's **saved**. 
 Everything the AI said was saved is on GitHub.
 
 1. Go to **[github.com/codespaces](https://github.com/codespaces)** and click your **botbench** codespace. (If it's gone, which happens after 30 days unused, make a new one as in step 5. Your saved projects are all still there.)
+   - **Got an email from GitHub saying your codespace will soon be deleted?** That's normal when you haven't opened it for a few weeks. Everything the AI said was saved is safe. If the AI ever said **not saved yet**, open the codespace before the date in the email and ask *"Is everything saved?"*
 2. Tell the AI which project: *"Let's keep working on hello-me. Now make the ring flash when I press Button 1."*
 3. Not sure of the name? Ask: *"What projects do I have?"*
 4. Want an older version back? Every firmware on your firmware page shows a **version code**. Tell the AI: *"Go back to version a1b2c3d of hello-me."*

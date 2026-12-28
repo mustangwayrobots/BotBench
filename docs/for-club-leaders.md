@@ -48,6 +48,7 @@ The times are estimates until you've run it once. If time runs out, stop after a
 | The AI changed the wrong project | Tell it: "Put <name> back the way it was before." |
 | The AI ran out of requests | See the next section. Demos still work. |
 | The chat looks different from the guide | GitHub changes these screens often. Look for a **Chat** panel and an **↑** arrow, and tell whoever looks after the guide. |
+| GitHub emails "You have codespaces that will soon be deleted" | Normal after a few weeks without opening it, such as over a break. Saved projects are on GitHub and aren't touched, so the student can ignore it. If the AI had said **not saved yet**, they should open the codespace before the date in the email and ask "Is everything saved?" |
 | Codespace is gone | They're deleted after 30 days unused. Make a new one from step 5. Everything that was saved is on GitHub. |
 
 **Two codespaces for one student** can disagree about the same project. The newest save wins, and the other version is kept in `archive/<name>-other-copy`. The guide's **Open my AI** button offers the codespace they already have.
